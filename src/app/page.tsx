@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { CopyEmailButton } from "@/components/copy-email-button";
 import { InterestGrid } from "@/components/interest-grid";
 import { NailongAvatar } from "@/components/nailong-avatar";
@@ -194,6 +196,16 @@ export default function Home() {
           <TopbarNav items={navigation} />
 
           <div className="topbar-theme">
+            <Link
+              href="/trace"
+              className="topbar-trace-btn"
+              title="Switch to Stanford CS336 edtrace executable script view (zhe_cao.py)"
+            >
+              <span className="topbar-trace-glyph" aria-hidden="true">
+                &gt;_
+              </span>
+              <span>zhe_cao.py</span>
+            </Link>
             <ThemeToggle />
           </div>
         </div>

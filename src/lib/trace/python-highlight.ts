@@ -1,41 +1,59 @@
 export type PyTokenKind =
   | "plain"
   | "kw"
+  | "decl"
   | "fn"
+  | "type"
+  | "deco"
   | "str"
   | "num"
   | "bi"
   | "cmt"
   | "attr"
-  | "op";
+  | "op"
+  | "punc";
 
 export type PyToken = {
   kind: PyTokenKind;
   text: string;
 };
 
-const KEYWORDS = new Set([
+const DECL_KEYWORDS = new Set(["def", "class"]);
+
+const FLOW_KEYWORDS = new Set([
   "from",
   "import",
-  "def",
   "return",
   "for",
   "in",
   "if",
   "elif",
   "else",
-  "True",
-  "False",
-  "None",
   "as",
   "with",
   "and",
   "or",
   "not",
   "pass",
-  "class",
   "lambda",
   "yield",
+]);
+
+const CONST_KEYWORDS = new Set(["True", "False", "None"]);
+
+const TYPE_NAMES = new Set([
+  "str",
+  "int",
+  "float",
+  "bool",
+  "list",
+  "dict",
+  "tuple",
+  "Profile",
+  "Paper",
+  "Portfolio",
+  "NaiwaAvatar",
+  "WorldModelLab",
 ]);
 
 const BUILTINS = new Set([
@@ -49,8 +67,6 @@ const BUILTINS = new Set([
   "news_item",
   "role",
   "pr",
-  "dict",
-  "list",
   "len",
   "sum",
   "print",
@@ -58,12 +74,14 @@ const BUILTINS = new Set([
 ]);
 
 /**
- * Lightweight zero-dependency Python tokenizer matching highlight.js GitHub Light / Dark classes.
+ * Fine-grained zero-dependency Python 3.12 tokenizer with Shiki / GitHub-inspired token classes:
+ * distinguishes decorators, declarations, type hints, kwargs, builtins, strings, comments, operators, and punctuation.
  */
 export function tokenizePythonLine(line: string): PyToken[] {
   const tokens: PyToken[] = [];
   let i = 0;
   let expectDefName = false;
+  let afterArrow = false;
 
   const push = (kind: PyTokenKind, text: string) => {
     if (!text) return;
@@ -84,16 +102,40 @@ export function tokenizePythonLine(line: string): PyToken[] {
       break;
     }
 
-    // String literal (single or double, with optional f/r prefix already consumed)
+    // Decorator (@trace.section(...))
+    if (ch === "@" && (i === 0 || /^\s+$/.test(line.slice(0, i)))) {
+      let j = i + 1;
+      while (j < line.length && /[A-Za-z0-9_.]/.test(line[j])) j += 1;
+      push("deco", line.slice(i, j));
+      i = j;
+      continue;
+    }
+
+    // Return arrow `->`
+    if (ch === "-" && line[i + 1] === ">") {
+      push("op", "->");
+      afterArrow = true;
+      i += 2;
+      continue;
+    }
+
+    // Triple-quoted or single-line string literal
     if (ch === '"' || ch === "'") {
-      const quote = ch;
+      const triple = line.slice(i, i + 3) === ch.repeat(3);
+      if (triple) {
+        const closeIdx = line.indexOf(ch.repeat(3), i + 3);
+        const end = closeIdx === -1 ? line.length : closeIdx + 3;
+        push("str", line.slice(i, end));
+        i = end;
+        continue;
+      }
       let j = i + 1;
       while (j < line.length) {
         if (line[j] === "\\" && j + 1 < line.length) {
           j += 2;
           continue;
         }
-        if (line[j] === quote) {
+        if (line[j] === ch) {
           j += 1;
           break;
         }
@@ -115,13 +157,12 @@ export function tokenizePythonLine(line: string): PyToken[] {
       continue;
     }
 
-    // Identifier / keyword / builtin / kwarg
+    // Identifier / keyword / type / builtin / kwarg
     if (/[A-Za-z_]/.test(ch)) {
       let j = i + 1;
       while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j += 1;
       const word = line.slice(i, j);
 
-      // f"..." or r"..." prefix
       if ((word === "f" || word === "r") && (line[j] === '"' || line[j] === "'")) {
         push("str", word);
         i = j;
@@ -131,10 +172,17 @@ export function tokenizePythonLine(line: string): PyToken[] {
       if (expectDefName) {
         push("fn", word);
         expectDefName = false;
-      } else if (KEYWORDS.has(word)) {
+      } else if (DECL_KEYWORDS.has(word)) {
+        push("decl", word);
+        expectDefName = true;
+      } else if (FLOW_KEYWORDS.has(word)) {
         push("kw", word);
-        if (word === "def" || word === "class") {
-          expectDefName = true;
+      } else if (CONST_KEYWORDS.has(word)) {
+        push("num", word);
+      } else if (TYPE_NAMES.has(word) || afterArrow) {
+        push("type", word);
+        if (line[j] !== "[" && line[j] !== ".") {
+          afterArrow = false;
         }
       } else if (BUILTINS.has(word)) {
         push("bi", word);
@@ -149,14 +197,26 @@ export function tokenizePythonLine(line: string): PyToken[] {
       continue;
     }
 
-    // Operators & punctuation
-    if (/[=+\-*/<>!&|:@]/.test(ch)) {
-      push("op", ch);
+    // Comparison / assignment operators
+    if (ch === "=" || ch === "+" || ch === "-" || ch === "*" || ch === "/" || ch === "<" || ch === ">" || ch === "!") {
+      if (line.slice(i, i + 2) === "==" || line.slice(i, i + 2) === "!=" || line.slice(i, i + 2) === "<=" || line.slice(i, i + 2) === ">=") {
+        push("op", line.slice(i, i + 2));
+        i += 2;
+      } else {
+        push("op", ch);
+        i += 1;
+      }
+      continue;
+    }
+
+    // Quiet punctuation: (), [], {}, :, ., ,
+    if (/[()[\]{}:.,]/.test(ch)) {
+      if (ch === ":") afterArrow = false;
+      push("punc", ch);
       i += 1;
       continue;
     }
 
-    // Whitespace & delimiters
     push("plain", ch);
     i += 1;
   }

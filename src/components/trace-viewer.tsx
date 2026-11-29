@@ -106,7 +106,7 @@ function EnvValueView({ value }: { value: TraceEnvValue }) {
     return <span className="env-prim env-num">{value}</span>;
   }
   if (typeof value === "string") {
-    return <span className="env-prim env-str">&quot;{value}&quot;</span>;
+    return <span className="env-prim env-str">&apos;{value}&apos;</span>;
   }
   if (Array.isArray(value)) {
     return (
@@ -141,7 +141,13 @@ function EnvValueView({ value }: { value: TraceEnvValue }) {
 function venueTone(venue: string) {
   const lower = venue.toLowerCase();
   if (lower.includes("oral") || lower.includes("spotlight")) return "is-oral";
-  if (lower.includes("icml") || lower.includes("neurips") || lower.includes("iclr") || lower.includes("emnlp") || lower.includes("cvpr")) {
+  if (
+    lower.includes("icml") ||
+    lower.includes("neurips") ||
+    lower.includes("iclr") ||
+    lower.includes("emnlp") ||
+    lower.includes("cvpr")
+  ) {
     return "is-top";
   }
   return "is-preprint";
@@ -164,10 +170,13 @@ function RenderedTraceBlock({
         <div className="trace-hero-block">
           <div className="trace-hero-head">
             <span className="trace-hero-eyebrow">{block.eyebrow}</span>
+            <span className="trace-hero-dot" aria-hidden="true">
+              ·
+            </span>
             <span className="trace-hero-affil">{block.affiliation}</span>
           </div>
           <h1 className="trace-hero-title">
-            {block.name} <span className="trace-hero-role">· {block.role}</span>
+            {block.name} <span className="trace-hero-role">— {block.role}</span>
           </h1>
           <p className="trace-hero-lead">{block.lead}</p>
           <p className="trace-hero-intro">{block.intro}</p>
@@ -202,11 +211,13 @@ function RenderedTraceBlock({
 
     case "metrics":
       return (
-        <div className="trace-metrics-grid">
+        <div className="trace-metrics-strip">
           {block.items.map((item) => (
             <div key={item.label} className="trace-metric-cell">
-              <strong className="trace-metric-val">{item.value}</strong>
-              <span className="trace-metric-lbl">{item.label}</span>
+              <div className="trace-metric-head">
+                <strong className="trace-metric-val">{item.value}</strong>
+                <span className="trace-metric-lbl">{item.label}</span>
+              </div>
               <span className="trace-metric-det">{item.detail}</span>
             </div>
           ))}
@@ -220,7 +231,7 @@ function RenderedTraceBlock({
             <div key={it.title} className="trace-pillar-card">
               <div className="trace-pillar-top">
                 <strong>{it.title}</strong>
-                {it.count > 0 ? <span className="trace-pillar-cnt">{it.count} works</span> : null}
+                {it.count > 0 ? <span className="trace-pillar-cnt">{it.count}</span> : null}
               </div>
               <p>{it.detail}</p>
             </div>
@@ -235,7 +246,7 @@ function RenderedTraceBlock({
             <NailongAvatar />
           </div>
           <div className="trace-widget-naiwa-info">
-            <span className="trace-widget-tag">3D GLB · 420 KB · 8 Bones</span>
+            <span className="trace-widget-tag">WebGL SkinnedMesh · 420 KB</span>
             <p className="trace-widget-title">Interactive 3D Naiwa (naifrog.glb)</p>
             <p className="trace-widget-caption">{block.caption}</p>
           </div>
@@ -263,13 +274,13 @@ function RenderedTraceBlock({
       const pub = block.publication;
       const isCopied = copiedBibId === pub.id;
       return (
-        <article className={`trace-paper-card ${pub.featured ? "is-featured" : ""}`}>
+        <article className={`trace-paper-row ${pub.featured ? "is-featured" : ""}`}>
           {pub.image ? (
             <button
               type="button"
               className="trace-paper-thumb"
               onClick={() => onZoomImage(pub.image!, pub.shortTitle)}
-              title="Click to inspect figure"
+              title="Click to zoom figure"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pub.image} alt={pub.shortTitle} loading="lazy" />
@@ -358,19 +369,22 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
   const [animateMode, setAnimateMode] = useState(false);
   const [showEnv, setShowEnv] = useState(true);
   const [showNotes, setShowNotes] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [foldedDefs, setFoldedDefs] = useState<Set<number>>(() => new Set());
+  const [peekedLines, setPeekedLines] = useState<Set<number>>(() => new Set());
   const [hydratedUrl, setHydratedUrl] = useState(false);
   const [copiedBibId, setCopiedBibId] = useState<string | null>(null);
   const [copiedEnvBib, setCopiedEnvBib] = useState(false);
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
 
   const lineRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const shouldScrollRef = useRef(false);
 
   const totalSteps = trace.steps.length;
   const activeStep = trace.steps[Math.min(Math.max(0, stepIndex), totalSteps - 1)];
 
-  // Map each lineNumber -> earliest stepIndex that reaches it, propagating to non-steppable lines
-  // (e.g. `return`, subheadings, `if __name__`) so Animate [A] dims future blocks uniformly.
+  // Propagate step reach indices cleanly across non-steppable lines so Animate [A] dims future blocks uniformly
   const lineReachStep = useMemo(() => {
     const map = new Map<number, number>();
     for (const s of trace.steps) {
@@ -390,7 +404,53 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
     return map;
   }, [trace.lines, trace.steps]);
 
-  // Hydrate initial state from URL query params on mount (deferred via microtask for React 19 lint hygiene)
+  // Compute which lines are currently hidden inside folded `def ...():` ranges
+  const hiddenByFold = useMemo(() => {
+    const hidden = new Set<number>();
+    for (const defLn of foldedDefs) {
+      const defLine = trace.lines[defLn - 1];
+      if (!defLine?.foldEndLine) continue;
+      for (let ln = defLn + 1; ln <= defLine.foldEndLine; ln += 1) {
+        hidden.add(ln);
+      }
+    }
+    return hidden;
+  }, [foldedDefs, trace.lines]);
+
+  // Auto-unfold if active execution line lands inside a folded function
+  useEffect(() => {
+    if (!hiddenByFold.has(activeStep.lineNumber)) return;
+    queueMicrotask(() => {
+      setFoldedDefs((prev) => {
+        const next = new Set(prev);
+        for (const defLn of prev) {
+          const defLine = trace.lines[defLn - 1];
+          if (defLine?.foldEndLine && activeStep.lineNumber > defLn && activeStep.lineNumber <= defLine.foldEndLine) {
+            next.delete(defLn);
+          }
+        }
+        return next;
+      });
+    });
+  }, [activeStep.lineNumber, hiddenByFold, trace.lines]);
+
+  // Live auto-stepping ▶ Run timer
+  useEffect(() => {
+    if (!isPlaying) return;
+    const timer = window.setInterval(() => {
+      shouldScrollRef.current = true;
+      setStepIndex((curr) => {
+        if (curr >= totalSteps - 1) {
+          setIsPlaying(false);
+          return curr;
+        }
+        return curr + 1;
+      });
+    }, 950);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, totalSteps]);
+
+  // Hydrate initial state from URL query params on mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const stepParam = Number(params.get("step"));
@@ -411,7 +471,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
     });
   }, [totalSteps]);
 
-  // Sync state cleanly back to URL without dropping pathname/trailing slash
+  // Sync state cleanly back to URL
   useEffect(() => {
     if (!hydratedUrl) return;
     const params = new URLSearchParams();
@@ -432,7 +492,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
     const el = lineRefs.current[activeStep.lineNumber];
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const outOfView = rect.top < 110 || rect.bottom > window.innerHeight - 60;
+    const outOfView = rect.top < 115 || rect.bottom > window.innerHeight - 60;
     if (outOfView) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
@@ -441,6 +501,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
 
   const jumpToStep = useCallback(
     (next: number, scroll = true) => {
+      setIsPlaying(false);
       const clamped = Math.max(0, Math.min(totalSteps - 1, next));
       shouldScrollRef.current = scroll;
       setStepIndex(clamped);
@@ -450,13 +511,42 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
 
   const runStepTransform = useCallback(
     (fn: (curr: number) => number) => {
+      setIsPlaying(false);
       shouldScrollRef.current = true;
       setStepIndex((curr) => Math.max(0, Math.min(totalSteps - 1, fn(curr))));
     },
     [totalSteps],
   );
 
-  // Authentic CS336 edtrace keyboard shortcuts
+  const togglePlay = useCallback(() => {
+    setIsPlaying((prev) => {
+      if (!prev && stepIndex >= totalSteps - 1) {
+        shouldScrollRef.current = true;
+        setStepIndex(0);
+      }
+      return !prev;
+    });
+  }, [stepIndex, totalSteps]);
+
+  const toggleFold = useCallback((lineNumber: number) => {
+    setFoldedDefs((prev) => {
+      const next = new Set(prev);
+      if (next.has(lineNumber)) next.delete(lineNumber);
+      else next.add(lineNumber);
+      return next;
+    });
+  }, []);
+
+  const togglePeekLine = useCallback((lineNumber: number) => {
+    setPeekedLines((prev) => {
+      const next = new Set(prev);
+      if (next.has(lineNumber)) next.delete(lineNumber);
+      else next.add(lineNumber);
+      return next;
+    });
+  }, []);
+
+  // Keyboard shortcuts (CS336 edtrace + Space to Play/Pause)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -466,13 +556,25 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
           target.isContentEditable)
       ) {
-        return;
+        // Still allow shortcuts unless space/enter on focused button/link
+        if (e.key === " " || e.key === "Enter") return;
+        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) {
+          return;
+        }
       }
 
       if (e.key === "Escape" && lightbox) {
         setLightbox(null);
+        return;
+      }
+
+      if (e.key === " ") {
+        e.preventDefault();
+        togglePlay();
         return;
       }
 
@@ -515,7 +617,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [lightbox, runStepTransform, trace.steps]);
+  }, [lightbox, runStepTransform, togglePlay, trace.steps]);
 
   const copyBibtex = useCallback((pub: Publication) => {
     navigator.clipboard?.writeText(pub.bibtex).catch(() => {});
@@ -531,27 +633,56 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
     window.setTimeout(() => setCopiedEnvBib(false), 1600);
   }, []);
 
+  const handleScrub = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = progressBarRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    jumpToStep(Math.round(ratio * (totalSteps - 1)), true);
+  };
+
+  const jumpToStackFrame = (frameName: string) => {
+    const sec = trace.sections.find((s) => s.fnName === frameName);
+    if (sec) {
+      jumpToStep(sec.stepIndex, true);
+    }
+  };
+
   const progressPct = ((stepIndex + 1) / totalSteps) * 100;
+  const lineDigits = Math.max(2, String(trace.lines.length).length);
 
   return (
     <div className="trace-page">
-      {/* Sticky CS336 edtrace Header + 4px Green Step Progress Bar */}
+      {/* Sticky IDE + CS336 Debugger Header */}
       <header className="trace-header">
         <div className="trace-header-inner">
           <div className="trace-header-left">
             <Link href="/" className="trace-back-classic" title="Return to Classic Academic Homepage">
               ← Classic
             </Link>
-            <div className="trace-file-title">
-              <span className="trace-file-dot" aria-hidden="true" />
+            <div className="trace-file-tab">
+              <span className="trace-py-badge" aria-hidden="true">
+                PY
+              </span>
               <span className="trace-filename">{trace.filename}</span>
               <span className="trace-step-counter" title={`Step ${stepIndex + 1} of ${totalSteps}`}>
-                {stepIndex + 1} / {totalSteps}
+                {String(stepIndex + 1).padStart(2, "0")} / {totalSteps}
               </span>
             </div>
           </div>
 
           <div className="trace-toolbar" role="toolbar" aria-label="Trace debugger controls">
+            <button
+              type="button"
+              className={`trace-run-btn ${isPlaying ? "is-running" : ""}`}
+              aria-pressed={isPlaying}
+              title="Auto-step execution [shortcut: Space]"
+              onClick={togglePlay}
+            >
+              <span>{isPlaying ? "⏸ Pause" : "▶ Run"}</span>
+            </button>
+
             <div className="trace-btn-group" role="group" aria-label="Display toggles">
               <button
                 type="button"
@@ -575,7 +706,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
                 type="button"
                 className={`trace-ctrl-btn ${showEnv ? "is-active" : ""}`}
                 aria-pressed={showEnv}
-                title="Toggle live environment inspector [shortcut: E]"
+                title="Toggle live debugger inspector [shortcut: E]"
                 onClick={() => setShowEnv((prev) => !prev)}
               >
                 Env <kbd>E</kbd>
@@ -584,7 +715,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
                 type="button"
                 className={`trace-ctrl-btn ${showNotes ? "is-active" : ""}`}
                 aria-pressed={showNotes}
-                title="Toggle author notes [shortcut: N]"
+                title="Toggle author commentary [shortcut: N]"
                 onClick={() => setShowNotes((prev) => !prev)}
               >
                 Notes <kbd>N</kbd>
@@ -648,7 +779,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
           </div>
         </div>
 
-        {/* Quick Section Jump Strip */}
+        {/* Function Symbol Breadcrumb Strip */}
         <div className="trace-section-strip" role="navigation" aria-label="Jump to function">
           {trace.sections.map((sec) => (
             <button
@@ -657,26 +788,44 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
               className={`trace-sec-pill ${activeStep.sectionId === sec.id ? "is-active" : ""}`}
               onClick={() => jumpToStep(sec.stepIndex, true)}
             >
-              {sec.fnName}
+              <span className="trace-sec-def">def</span> {sec.fnName}
             </button>
           ))}
         </div>
 
-        {/* Signature CS336 4px Green Step Progress Bar */}
-        <div className="trace-progress-track" title={`${stepIndex + 1} / ${totalSteps}`}>
+        {/* Scrubbable CS336 Green Execution Timeline Bar */}
+        <div
+          ref={progressBarRef}
+          className="trace-progress-track"
+          role="slider"
+          aria-label="Execution trace progress"
+          aria-valuemin={1}
+          aria-valuemax={totalSteps}
+          aria-valuenow={stepIndex + 1}
+          tabIndex={0}
+          title={`Click anywhere to scrub (${stepIndex + 1} / ${totalSteps} · ${activeStep.stack[activeStep.stack.length - 1]})`}
+          onClick={handleScrub}
+        >
           <div className="trace-progress-fill" style={{ width: `${progressPct}%` }} />
         </div>
       </header>
 
-      {/* Responsive Split Stage: Left Numbered Script Stream + Right Non-Overlapping Cyan Env Inspector */}
+      {/* Main Split Stage: Editor Buffer + Docked Debugger Inspector */}
       <div className={`trace-layout ${showEnv ? "has-env" : "no-env"}`}>
-        <main className="trace-lines-panel" aria-label="Executable portfolio trace">
+        <main className="trace-editor-surface" aria-label="Executable portfolio trace">
           {trace.lines.map((line) => {
+            if (hiddenByFold.has(line.lineNumber)) return null;
+
             const isCurrent = line.lineNumber === activeStep.lineNumber;
             const reachStep = lineReachStep.get(line.lineNumber);
             const isCloaked = animateMode && reachStep !== undefined && reachStep > stepIndex;
             const targetStep = findStepForLine(trace.steps, line.lineNumber);
             const showRendered = !rawMode && Boolean(line.render);
+            const isFoldable = Boolean(line.foldEndLine);
+            const isFolded = foldedDefs.has(line.lineNumber);
+            const foldedCount = line.foldEndLine ? line.foldEndLine - line.lineNumber : 0;
+            const isPeeked = peekedLines.has(line.lineNumber);
+            const hasScopeRail = line.indent >= 4;
 
             return (
               <div
@@ -684,45 +833,93 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
                 ref={(el) => {
                   lineRefs.current[line.lineNumber] = el;
                 }}
-                className={`trace-line ${isCurrent ? "is-current" : ""} ${isCloaked ? "is-cloaked" : ""} ${showRendered ? "is-rendered" : "is-code"}`}
+                className={[
+                  "trace-line",
+                  isCurrent ? "is-current" : "",
+                  isCloaked ? "is-cloaked" : "",
+                  showRendered ? "is-rendered" : "is-code",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
               >
-                {targetStep !== null ? (
-                  <button
-                    type="button"
-                    className="trace-ln is-clickable"
-                    title={`Jump to line ${line.lineNumber} (step ${targetStep + 1})`}
-                    onClick={() => jumpToStep(targetStep, false)}
-                  >
-                    {line.lineNumber}
-                  </button>
-                ) : (
-                  <span className="trace-ln" aria-hidden="true">
-                    {line.lineNumber}
-                  </span>
-                )}
-
-                <div
-                  className="trace-line-content"
-                  style={
-                    showRendered && line.indent > 0
-                      ? { paddingLeft: `${Math.min(line.indent, 4) * 0.45}rem` }
-                      : undefined
-                  }
-                >
-                  {showRendered && line.render ? (
-                    <RenderedTraceBlock
-                      block={line.render}
-                      copiedBibId={copiedBibId}
-                      onCopyBib={copyBibtex}
-                      onZoomImage={(src, alt) => setLightbox({ src, alt })}
-                    />
+                {/* True IDE Gutter: Playhead / Fold Chevron + Padded Line Number */}
+                <div className="trace-gutter">
+                  {isFoldable ? (
+                    <button
+                      type="button"
+                      className="trace-fold-btn"
+                      aria-label={isFolded ? "Expand function" : "Fold function"}
+                      title={isFolded ? `Expand (${foldedCount} lines)` : "Fold function body"}
+                      onClick={() => toggleFold(line.lineNumber)}
+                    >
+                      {isFolded ? "▸" : "▾"}
+                    </button>
                   ) : (
-                    <PythonCodeLine code={line.code} />
+                    <span className={`trace-playhead ${isCurrent ? "is-visible" : ""}`} aria-hidden="true">
+                      ▸
+                    </span>
+                  )}
+
+                  {targetStep !== null ? (
+                    <button
+                      type="button"
+                      className="trace-ln is-clickable"
+                      title={`Jump to line ${line.lineNumber} (step ${targetStep + 1})`}
+                      onClick={() => jumpToStep(targetStep, false)}
+                    >
+                      {String(line.lineNumber).padStart(lineDigits, "0")}
+                    </button>
+                  ) : (
+                    <span className="trace-ln" aria-hidden="true">
+                      {String(line.lineNumber).padStart(lineDigits, "0")}
+                    </span>
+                  )}
+                </div>
+
+                {/* Code or Inline Rendered Document Stream with Python Scope Indent Rail */}
+                <div className={`trace-line-content ${hasScopeRail ? "has-scope-rail" : ""}`}>
+                  {showRendered && line.render ? (
+                    <div className="trace-rendered-wrap">
+                      <button
+                        type="button"
+                        className={`trace-peek-btn ${isPeeked ? "is-open" : ""}`}
+                        title={isPeeked ? "Hide Python call" : `Peek Python: ${line.code.trim()}`}
+                        onClick={() => togglePeekLine(line.lineNumber)}
+                      >
+                        &lt;/&gt;
+                      </button>
+
+                      {isPeeked ? (
+                        <div className="trace-inline-peek">
+                          <PythonCodeLine code={line.code.trim()} />
+                        </div>
+                      ) : null}
+
+                      <RenderedTraceBlock
+                        block={line.render}
+                        copiedBibId={copiedBibId}
+                        onCopyBib={copyBibtex}
+                        onZoomImage={(src, alt) => setLightbox({ src, alt })}
+                      />
+                    </div>
+                  ) : (
+                    <div className="trace-code-row">
+                      <PythonCodeLine code={line.code} />
+                      {isFolded ? (
+                        <button
+                          type="button"
+                          className="trace-folded-pill"
+                          onClick={() => toggleFold(line.lineNumber)}
+                        >
+                          ⋯ {foldedCount} lines folded
+                        </button>
+                      ) : null}
+                    </div>
                   )}
 
                   {showNotes && line.note ? (
                     <p className="trace-note">
-                      <span className="trace-note-tag">note</span> {line.note}
+                      <span className="trace-note-tag"># note</span> {line.note}
                     </p>
                   ) : null}
                 </div>
@@ -732,37 +929,67 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
         </main>
 
         {showEnv ? (
-          <aside className="trace-env-column" aria-label="Live execution environment">
+          <aside className="trace-env-column" aria-label="Live debugger inspector">
             <div className="trace-env-card">
               <div className="trace-env-head">
-                <span className="trace-env-title">Environment · Frame Locals</span>
+                <span className={`trace-status-pill ${isPlaying ? "is-running" : "is-paused"}`}>
+                  <span className="trace-status-dot" aria-hidden="true" />
+                  {isPlaying ? "RUNNING" : "PAUSED"}
+                </span>
                 <span className="trace-env-depth">
-                  line {activeStep.lineNumber} · depth {activeStep.depth}
+                  ln {activeStep.lineNumber} · depth {activeStep.depth}
                 </span>
               </div>
 
-              <div className="trace-stack-bar" aria-label="Call stack">
-                {activeStep.stack.map((frame, idx) => (
-                  <span key={`${frame}-${idx}`} className="trace-stack-frame">
-                    {idx > 0 ? <span className="trace-stack-sep">›</span> : null}
-                    <code>{frame}</code>
-                  </span>
-                ))}
+              <div className="trace-env-section">
+                <span className="trace-env-sec-label">Call Stack</span>
+                <div className="trace-stack-bar" aria-label="Call stack">
+                  {activeStep.stack.map((frame, idx) => {
+                    const isJumpable = trace.sections.some((s) => s.fnName === frame);
+                    return (
+                      <span key={`${frame}-${idx}`} className="trace-stack-frame">
+                        {idx > 0 ? <span className="trace-stack-sep">›</span> : null}
+                        {isJumpable ? (
+                          <button
+                            type="button"
+                            className="trace-stack-chip is-btn"
+                            title={`Jump to ${frame}`}
+                            onClick={() => jumpToStackFrame(frame)}
+                          >
+                            {frame}
+                          </button>
+                        ) : (
+                          <code className="trace-stack-chip">{frame}</code>
+                        )}
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="trace-env-vars">
-                {activeStep.env.map((entry) => (
-                  <div key={entry.name} className="trace-env-var">
-                    <div className="trace-env-var-head">
-                      <code className="trace-env-var-name">{entry.name}</code>
-                      <span className="trace-env-var-type">{entry.typeTag}</span>
+              <div className="trace-env-section">
+                <span className="trace-env-sec-label">Frame Locals</span>
+                <div className="trace-env-vars">
+                  {activeStep.env.map((entry) => (
+                    <div key={entry.name} className="trace-env-var">
+                      <div className="trace-env-var-head">
+                        <code className="trace-env-var-name">{entry.name}</code>
+                        <span className="trace-env-var-type">{entry.typeTag}</span>
+                      </div>
+                      <div className="trace-env-var-body">
+                        <EnvValueView value={entry.value} />
+                      </div>
                     </div>
-                    <div className="trace-env-var-body">
-                      <EnvValueView value={entry.value} />
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
+
+              {activeStep.stdout ? (
+                <div className="trace-env-stdout">
+                  <span className="trace-stdout-prompt">&gt;&gt;&gt;</span>
+                  <span>{activeStep.stdout}</span>
+                </div>
+              ) : null}
 
               {activeStep.bibtex ? (
                 <div className="trace-env-action">
@@ -771,17 +998,17 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
                     className="trace-env-bib-btn"
                     onClick={() => copyEnvBibtex(activeStep.bibtex!)}
                   >
-                    {copiedEnvBib ? "Copied BibTeX to clipboard ✓" : "Copy current paper BibTeX"}
+                    {copiedEnvBib ? "Copied BibTeX ✓" : "Copy current paper BibTeX"}
                   </button>
                 </div>
               ) : null}
 
               <div className="trace-env-footer">
                 <span>
-                  <kbd>h</kbd>/<kbd>l</kbd> into · <kbd>k</kbd>/<kbd>j</kbd> over · <kbd>u</kbd> out
+                  <kbd>Space</kbd> run · <kbd>h</kbd>/<kbd>l</kbd> into · <kbd>k</kbd>/<kbd>j</kbd> over · <kbd>u</kbd> out
                 </span>
                 <span>
-                  <kbd>R</kbd> raw · <kbd>A</kbd> animate · <kbd>N</kbd> notes · click any line #
+                  <kbd>R</kbd> raw · <kbd>A</kbd> animate · <kbd>N</kbd> notes · hover &lt;/&gt; peek
                 </span>
               </div>
             </div>

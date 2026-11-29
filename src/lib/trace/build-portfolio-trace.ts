@@ -88,6 +88,9 @@ export type TraceLine = {
   note?: string;
   render?: TraceBlock;
   sectionId?: string;
+  /** Present on `def ...():` lines; defines inclusive end line of the collapsible function body */
+  foldEndLine?: number;
+  fnSignature?: string;
 };
 
 export type TraceStep = {
@@ -98,6 +101,7 @@ export type TraceStep = {
   sectionId: string;
   sectionLabel: string;
   env: TraceEnvEntry[];
+  stdout?: string;
   bibtex?: string;
 };
 
@@ -209,6 +213,7 @@ export function buildPortfolioTrace(input: {
       render?: TraceBlock;
       note?: string;
       sectionId?: string;
+      fnSignature?: string;
     },
   ): number => {
     const indentMatch = code.match(/^(\s*)/);
@@ -221,8 +226,14 @@ export function buildPortfolioTrace(input: {
       render: opts?.render,
       note: opts?.note,
       sectionId: opts?.sectionId,
+      fnSignature: opts?.fnSignature,
     });
     return lineNumber;
+  };
+
+  const markFold = (defLine: number, endLine: number) => {
+    const target = lines[defLine - 1];
+    if (target) target.foldEndLine = endLine;
   };
 
   const recordStep = (params: {
@@ -232,6 +243,7 @@ export function buildPortfolioTrace(input: {
     sectionId: string;
     sectionLabel: string;
     env: TraceEnvEntry[];
+    stdout?: string;
     bibtex?: string;
   }): number => {
     const step = steps.length;
@@ -243,38 +255,43 @@ export function buildPortfolioTrace(input: {
     return step;
   };
 
-  // ── Header imports ──
-  addLine('"""Executable academic homepage for Zhe Cao (Stanford CS336 edtrace style)."""');
-  addLine("from edtrace import text, link, paper, widget, metric, pillar, news_item, role, pr");
-  addLine("from portfolio import NaiwaAvatar, WorldModelLab");
+  // ── Module Header & Imports (Idiomatic Python 3.12) ──
+  addLine('"""zhe_cao.py — Executable Research Portfolio (Stanford CS336 edtrace format)."""');
+  addLine("from edtrace import trace, text, paper, widget, metric, pillar, news_item, role, pr");
+  addLine("from portfolio import Profile, Paper, Portfolio, NaiwaAvatar, WorldModelLab");
   addLine("");
 
-  // ── def main() overview ──
-  const mainDefLine = addLine("def main():", {
-    note: "Entry point — step through with ←/→ (into), ↖/↗ (over), ⤴ (out), or click any line number.",
+  // ── def main() -> Portfolio ──
+  addLine("@trace.entry", { sectionId: "main" });
+  const mainDefLine = addLine("def main() -> Portfolio:", {
+    note: "Entry point — click ▶ Run (Space), step with h/l/k/j/u, fold functions with ▾, or hover any block to peek its Python call.",
     sectionId: "main",
+    fnSignature: "main()",
   });
-  const callAboutLine = addLine("    profile = about()", { sectionId: "about" });
-  const callPillarsLine = addLine("    pillars = research_pillars(profile)", { sectionId: "pillars" });
-  const callNewsLine = addLine("    recent_news(limit=4)", { sectionId: "news" });
+  const callAboutLine = addLine("    me: Profile = about()", { sectionId: "about" });
+  const callPillarsLine = addLine("    pillars: list[str] = research_pillars(me)", { sectionId: "pillars" });
+  const callNewsLine = addLine("    recent_news(limit=6)", { sectionId: "news" });
   const callLabLine = addLine("    world_model_lab(skin='naiwa', action='walk')", { sectionId: "lab" });
-  const callPubsLine = addLine("    pubs = selected_publications()", { sectionId: "publications" });
+  const callPubsLine = addLine("    papers: list[Paper] = selected_publications()", { sectionId: "publications" });
   const callExpLine = addLine("    experience_and_systems()", { sectionId: "experience" });
-  const mainReturnLine = addLine("    return {'profile': profile, 'papers': len(pubs), 'status': 'open_to_collab'}", {
+  const mainReturnLine = addLine("    return Portfolio(profile=me, pillars=pillars, papers=papers)", {
     sectionId: "main",
   });
+  markFold(mainDefLine, mainReturnLine);
   addLine("");
 
-  // ── Section 1: def about() ──
-  const aboutDefLine = addLine("def about():", {
-    note: "Core identity, affiliation, bio, and external research profiles.",
+  // ── Section 1: def about() -> Profile ──
+  addLine("@trace.section('01 · Identity')", { sectionId: "about" });
+  const aboutDefLine = addLine("def about() -> Profile:", {
+    note: "Core identity, affiliation, research focus, and verified external academic profiles.",
     sectionId: "about",
+    fnSignature: "about()",
   });
   const aboutHeroLine = addLine(
-    `    text(${pyQuote(`# ${profile.name} — ${profile.affiliation} (${profile.role})`)})`,
+    `    text(${pyQuote(`# ${profile.name} · ${profile.affiliation} (${profile.role})`)})`,
     {
       sectionId: "about",
-      note: "Toggle Raw [R] to inspect the raw Python trace calls behind every rendered card.",
+      note: "Press R at any time to flip the entire page into raw syntax-highlighted Python source.",
       render: {
         kind: "hero",
         name: profile.name,
@@ -289,7 +306,7 @@ export function buildPortfolioTrace(input: {
     },
   );
   const aboutMetricsLine = addLine(
-    `    metric(works=${publications.length}, accepted=${accepted.length}, venues=5, oral="CVPR 2026 VGBE")`,
+    `    metric(works=${publications.length}, accepted=${accepted.length}, venues=5, highlight='CVPR 2026 Oral')`,
     {
       sectionId: "about",
       render: {
@@ -315,15 +332,18 @@ export function buildPortfolioTrace(input: {
     },
   );
   const aboutReturnLine = addLine(
-    `    return {'name': ${pyQuote(profile.name)}, 'affiliation': ${pyQuote(profile.affiliation)}, 'grad': 2027}`,
+    `    return Profile(name=${pyQuote(profile.name)}, school=${pyQuote(profile.affiliation)}, cohort=2027)`,
     { sectionId: "about" },
   );
+  markFold(aboutDefLine, aboutReturnLine);
   addLine("");
 
-  // ── Section 2: def research_pillars() ──
-  const pillarsDefLine = addLine("def research_pillars(profile):", {
-    note: "Three interconnected threads: omni-modal perception, reliable agents, and closed-loop world models.",
+  // ── Section 2: def research_pillars() -> list[str] ──
+  addLine("@trace.section('02 · Pillars & 3D')", { sectionId: "pillars" });
+  const pillarsDefLine = addLine("def research_pillars(me: Profile) -> list[str]:", {
+    note: "Three coupled threads: omni-modal perception, reliable self-evolving agents, and closed-loop world models.",
     sectionId: "pillars",
+    fnSignature: "research_pillars()",
   });
   const pillarsHeadingLine = addLine('    text("## Research Pillars & 3D Mascot")', {
     sectionId: "pillars",
@@ -349,23 +369,28 @@ export function buildPortfolioTrace(input: {
     },
   );
   const naiwaWidgetLine = addLine(
-    "    widget(NaiwaAvatar, glb='/models/naifrog.glb', modes=['Duang', 'Explode', 'Wire'])",
+    "    widget(NaiwaAvatar, asset='/models/naifrog.glb', modes=['Duang', 'Explode', 'Wire'])",
     {
       sectionId: "pillars",
-      note: "Interactive rigged 420KB Three.js GLB with 7-layer zero-tear CAD explode and native skeletal animations.",
+      note: "420 KB Three.js SkinnedMesh GLB with 7-layer zero-tear CAD explode and native skeletal animations.",
       render: {
         kind: "widget-naiwa",
-        caption: "Live Three.js GLB widget · drag to orbit · click Duang / Explode / Wire",
+        caption: "Live Three.js GLB · drag to orbit · click Duang / Explode / Wire",
       },
     },
   );
-  addLine("    return ['Multimodal LLMs', 'Agentic AI', 'World Models']", { sectionId: "pillars" });
+  const pillarsEndLine = addLine("    return ['Multimodal LLMs', 'Agentic AI', 'World Models']", {
+    sectionId: "pillars",
+  });
+  markFold(pillarsDefLine, pillarsEndLine);
   addLine("");
 
-  // ── Section 3: def recent_news() ──
-  const newsDefLine = addLine("def recent_news(limit=4):", {
-    note: "Selected recent acceptances and research milestones.",
+  // ── Section 3: def recent_news() -> None ──
+  addLine("@trace.section('03 · Timeline')", { sectionId: "news" });
+  const newsDefLine = addLine("def recent_news(limit: int = 6) -> None:", {
+    note: "Chronological research milestones and paper acceptances.",
     sectionId: "news",
+    fnSignature: "recent_news()",
   });
   const newsHeadingLine = addLine('    text("## Recent Updates")', {
     sectionId: "news",
@@ -373,13 +398,13 @@ export function buildPortfolioTrace(input: {
       kind: "heading",
       level: 2,
       title: "Recent Updates",
-      meta: "2026 Timeline",
+      meta: "2026 Milestones",
     },
   });
   const topNews = news.slice(0, 6);
   const newsLines: number[] = [];
   topNews.forEach((item, idx) => {
-    const ln = addLine(`    news_item(${pyQuote(item.date)}, ${pyQuote(item.text, 68)})`, {
+    const ln = addLine(`    news_item(${pyQuote(item.date)}, ${pyQuote(item.text, 66)})`, {
       sectionId: "news",
       render: {
         kind: "news",
@@ -390,14 +415,17 @@ export function buildPortfolioTrace(input: {
     });
     newsLines.push(ln);
   });
+  markFold(newsDefLine, newsLines[newsLines.length - 1] ?? newsHeadingLine);
   addLine("");
 
-  // ── Section 4: def world_model_lab() ──
-  const labDefLine = addLine("def world_model_lab(skin='naiwa', action='walk'):", {
-    note: "Interactive 3D simulator coupling dual-layer 64×64 Minecraft skins with live symbolic world_step.py rollout.",
+  // ── Section 4: def world_model_lab() -> None ──
+  addLine("@trace.section('04 · Interactive Simulator')", { sectionId: "lab" });
+  const labDefLine = addLine("def world_model_lab(skin: str = 'naiwa', action: str = 'walk') -> None:", {
+    note: "Couples dual-layer 64×64 Minecraft skins with live symbolic world_step.py dynamics.",
     sectionId: "lab",
+    fnSignature: "world_model_lab()",
   });
-  const labHeadingLine = addLine('    text("## World Model & Code World Model Teardown")', {
+  const labHeadingLine = addLine('    text("## World Model & Code World Model Lab")', {
     sectionId: "lab",
     render: {
       kind: "heading",
@@ -410,19 +438,22 @@ export function buildPortfolioTrace(input: {
     "    widget(WorldModelLab, skins=['奶蛙', '咧嘴奶蛙', '奶龙', 'Steve'], views=['solid', 'exploded', 'xray'])",
     {
       sectionId: "lab",
-      note: "Try switching skins, dragging Teardown Explode, or toggling X-Ray z_t right inside the trace stream!",
+      note: "Switch skins, drag Teardown Explode, or toggle X-Ray z_t directly inside the trace buffer.",
       render: {
         kind: "widget-world-lab",
         caption: "Interactive 3D simulator · drag to orbit · switch skins & actions",
       },
     },
   );
+  markFold(labDefLine, labWidgetLine);
   addLine("");
 
-  // ── Section 5: def selected_publications() ──
-  const pubsDefLine = addLine("def selected_publications():", {
+  // ── Section 5: def selected_publications() -> list[Paper] ──
+  addLine("@trace.section('05 · Publications')", { sectionId: "publications" });
+  const pubsDefLine = addLine("def selected_publications() -> list[Paper]:", {
     note: "10 selected works — 6 peer-reviewed across ICML, NeurIPS, ICLR, EMNLP, CVPR + 4 preprints/surveys.",
     sectionId: "publications",
+    fnSignature: "selected_publications()",
   });
   const pubsHeadingLine = addLine(
     `    text("## Selected Publications (${accepted.length} Accepted · ${preprints.length} Preprints)")`,
@@ -436,6 +467,7 @@ export function buildPortfolioTrace(input: {
       },
     },
   );
+  addLine("    papers: list[Paper] = []", { sectionId: "publications" });
 
   const pubLineEntries: Array<{ lineNumber: number; pub: Publication }> = [];
 
@@ -445,13 +477,13 @@ export function buildPortfolioTrace(input: {
   });
   accepted.forEach((pub) => {
     const flags = [
-      `venue=${pyQuote(pub.meta, 38)}`,
+      `venue=${pyQuote(pub.meta, 34)}`,
       `topic=${pyQuote(pub.topic)}`,
-      pub.featured ? "representative=True" : null,
+      pub.featured ? "oral=True" : null,
     ]
       .filter(Boolean)
       .join(", ");
-    const ln = addLine(`    paper(${pyQuote(pub.shortTitle, 32)}, ${flags})`, {
+    const ln = addLine(`    papers.append(paper(${pyQuote(pub.shortTitle, 28)}, ${flags}))`, {
       sectionId: "publications",
       note: paperNote(pub),
       render: { kind: "paper", publication: pub },
@@ -465,7 +497,7 @@ export function buildPortfolioTrace(input: {
   });
   preprints.forEach((pub) => {
     const ln = addLine(
-      `    paper(${pyQuote(pub.shortTitle, 32)}, venue=${pyQuote(pub.meta, 28)}, topic=${pyQuote(pub.topic)})`,
+      `    papers.append(paper(${pyQuote(pub.shortTitle, 28)}, venue=${pyQuote(pub.meta, 24)}, topic=${pyQuote(pub.topic)}))`,
       {
         sectionId: "publications",
         note: paperNote(pub),
@@ -474,13 +506,16 @@ export function buildPortfolioTrace(input: {
     );
     pubLineEntries.push({ lineNumber: ln, pub });
   });
-  addLine("    return papers", { sectionId: "publications" });
+  const pubsEndLine = addLine("    return papers", { sectionId: "publications" });
+  markFold(pubsDefLine, pubsEndLine);
   addLine("");
 
-  // ── Section 6: def experience_and_systems() ──
-  const expDefLine = addLine("def experience_and_systems():", {
+  // ── Section 6: def experience_and_systems() -> None ──
+  addLine("@trace.section('06 · Experience & Open Source')", { sectionId: "experience" });
+  const expDefLine = addLine("def experience_and_systems() -> None:", {
     note: "Education, research labs, industry internships, and merged upstream open-source PRs.",
     sectionId: "experience",
+    fnSignature: "experience_and_systems()",
   });
   const expHeadingLine = addLine('    text("## Experience & Open-Source Systems")', {
     sectionId: "experience",
@@ -499,13 +534,10 @@ export function buildPortfolioTrace(input: {
       render: { kind: "heading", level: 3, title: group.title },
     });
     group.items.forEach((item) => {
-      const ln = addLine(
-        `    role(${pyQuote(item.date)}, ${pyQuote(item.title, 48)})`,
-        {
-          sectionId: "experience",
-          render: { kind: "experience", groupTitle: group.title, item },
-        },
-      );
+      const ln = addLine(`    role(${pyQuote(item.date)}, ${pyQuote(item.title, 48)})`, {
+        sectionId: "experience",
+        render: { kind: "experience", groupTitle: group.title, item },
+      });
       expLineEntries.push({ lineNumber: ln, groupTitle: group.title, item });
     });
   });
@@ -517,36 +549,40 @@ export function buildPortfolioTrace(input: {
   const ossLineEntries: Array<{ lineNumber: number; item: TraceOssItem }> = [];
   OPEN_SOURCE_ITEMS.forEach((item) => {
     const prIds = item.prs.map((p) => p.label).join(", ");
-    const ln = addLine(`    pr(${pyQuote(item.project)}, prs=${pyQuote(prIds)}, summary=${pyQuote(item.summary, 46)})`, {
-      sectionId: "experience",
-      render: { kind: "oss", item },
-    });
+    const ln = addLine(
+      `    pr(${pyQuote(item.project)}, prs=${pyQuote(prIds)}, fix=${pyQuote(item.summary, 44)})`,
+      {
+        sectionId: "experience",
+        render: { kind: "oss", item },
+      },
+    );
     ossLineEntries.push({ lineNumber: ln, item });
   });
+  const expEndLine = ossLineEntries[ossLineEntries.length - 1]?.lineNumber ?? expHeadingLine;
+  markFold(expDefLine, expEndLine);
   addLine("");
   addLine('if __name__ == "__main__":');
   addLine("    main()");
 
-  // ── Build Authentic Execution Trace Order (main -> into each section -> back to main) ──
+  // ── Execution Trace Steps ──
   const baseProfileEnv: TraceEnvValue = {
     name: profile.name,
-    affiliation: profile.affiliation,
+    school: profile.affiliation,
     role: `${profile.role} (CS '27)`,
     focus: interests.map((i) => i.title),
   };
 
-  // Step 0: Enter main()
   const mainStep = recordStep({
     lineNumber: mainDefLine,
     depth: 0,
     stack: ["main()"],
     sectionId: "main",
     sectionLabel: "main()",
+    stdout: "Initialized executable trace: 6 sections, 10 publications, 2 WebGL modules.",
     env: [
-      { name: "script", typeTag: "str", value: "zhe_cao.py" },
-      { name: "mode", typeTag: "str", value: "edtrace · executable_portfolio" },
+      { name: "__file__", typeTag: "str", value: "zhe_cao.py" },
       {
-        name: "sections",
+        name: "pipeline",
         typeTag: "list[6]",
         value: [
           "about()",
@@ -557,30 +593,20 @@ export function buildPortfolioTrace(input: {
           "experience_and_systems()",
         ],
       },
-      {
-        name: "shortcuts",
-        typeTag: "dict",
-        value: {
-          step_into: "← / → (h / l)",
-          step_over: "↖ / ↗ (k / j)",
-          step_out: "⤴ (u)",
-          toggles: "R raw · A animate · E env · N notes",
-        },
-      },
     ],
   });
   sections.push({ id: "main", label: "main()", fnName: "main()", stepIndex: mainStep, lineNumber: mainDefLine });
 
-  // Call about()
   const aboutCallStep = recordStep({
     lineNumber: callAboutLine,
     depth: 0,
     stack: ["main()"],
     sectionId: "about",
     sectionLabel: "about()",
+    stdout: "Calling about() -> Profile...",
     env: [
-      { name: "next_call", typeTag: "fn", value: "about()" },
-      { name: "active_links", typeTag: "int", value: profileLinks.filter((l) => l.active).length },
+      { name: "next_call", typeTag: "Callable", value: "about() -> Profile" },
+      { name: "links_ready", typeTag: "int", value: profileLinks.filter((l) => l.active).length },
     ],
   });
   sections.push({ id: "about", label: "About", fnName: "about()", stepIndex: aboutCallStep, lineNumber: aboutDefLine });
@@ -591,7 +617,8 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "about()"],
     sectionId: "about",
     sectionLabel: "about()",
-    env: [{ name: "profile", typeTag: "Profile", value: baseProfileEnv }],
+    stdout: "Entered @trace.section('01 · Identity')",
+    env: [{ name: "me", typeTag: "Profile", value: baseProfileEnv }],
   });
   recordStep({
     lineNumber: aboutHeroLine,
@@ -599,10 +626,11 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "about()"],
     sectionId: "about",
     sectionLabel: "about()",
+    stdout: `Rendered identity card for ${profile.name} (${profile.affiliation})`,
     env: [
-      { name: "profile", typeTag: "Profile", value: baseProfileEnv },
+      { name: "me", typeTag: "Profile", value: baseProfileEnv },
       {
-        name: "links",
+        name: "profiles",
         typeTag: "list",
         value: profileLinks.filter((l) => l.active).map((l) => l.label),
       },
@@ -614,6 +642,7 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "about()"],
     sectionId: "about",
     sectionLabel: "about()",
+    stdout: `Summary metrics: ${publications.length} works (${accepted.length} accepted), 5 flagship venues.`,
     env: [
       {
         name: "metrics",
@@ -633,19 +662,20 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "about()"],
     sectionId: "about",
     sectionLabel: "about()",
-    env: [{ name: "return_val", typeTag: "dict", value: baseProfileEnv }],
+    stdout: "Returned Profile(name='Zhe Cao', cohort=2027)",
+    env: [{ name: "return", typeTag: "Profile", value: baseProfileEnv }],
   });
 
-  // Call research_pillars()
   const pillarsCallStep = recordStep({
     lineNumber: callPillarsLine,
     depth: 0,
     stack: ["main()"],
     sectionId: "pillars",
     sectionLabel: "research_pillars()",
+    stdout: "Calling research_pillars(me)...",
     env: [
-      { name: "profile", typeTag: "Profile", value: baseProfileEnv },
-      { name: "next_call", typeTag: "fn", value: "research_pillars(profile)" },
+      { name: "me", typeTag: "Profile", value: baseProfileEnv },
+      { name: "next_call", typeTag: "Callable", value: "research_pillars(me)" },
     ],
   });
   sections.push({
@@ -662,7 +692,8 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "research_pillars()"],
     sectionId: "pillars",
     sectionLabel: "research_pillars()",
-    env: [{ name: "topic_counts", typeTag: "dict", value: topicCounts }],
+    stdout: "Entered @trace.section('02 · Pillars & 3D')",
+    env: [{ name: "topic_counts", typeTag: "dict[str, int]", value: topicCounts }],
   });
   recordStep({
     lineNumber: pillarsHeadingLine,
@@ -670,7 +701,7 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "research_pillars()"],
     sectionId: "pillars",
     sectionLabel: "research_pillars()",
-    env: [{ name: "topic_counts", typeTag: "dict", value: topicCounts }],
+    env: [{ name: "topic_counts", typeTag: "dict[str, int]", value: topicCounts }],
   });
   recordStep({
     lineNumber: pillarsGridLine,
@@ -678,9 +709,10 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "research_pillars()"],
     sectionId: "pillars",
     sectionLabel: "research_pillars()",
+    stdout: "Mounted 3 research directions: MLLMs, Agentic AI, World Models.",
     env: [
       { name: "pillars", typeTag: "list[3]", value: interests.map((i) => i.title) },
-      { name: "topic_counts", typeTag: "dict", value: topicCounts },
+      { name: "topic_counts", typeTag: "dict[str, int]", value: topicCounts },
     ],
   });
   recordStep({
@@ -689,31 +721,32 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "research_pillars()"],
     sectionId: "pillars",
     sectionLabel: "research_pillars()",
+    stdout: "Mounted WebGL SkinnedMesh /models/naifrog.glb (420 KB, 7 PBR layers).",
     env: [
-      { name: "widget", typeTag: "ThreeJS", value: "NaiwaAvatar (naifrog.glb)" },
+      { name: "widget", typeTag: "WebGLScene", value: "NaiwaAvatar (naifrog.glb)" },
       {
-        name: "glb_spec",
+        name: "rig_spec",
         typeTag: "dict",
         value: {
           size_kb: 420,
-          rig_bones: 8,
+          bones: 8,
           pbr_layers: 7,
-          explode_mode: "zero-tear CAD",
+          teardown: "zero-tear CAD explode",
         },
       },
     ],
   });
 
-  // Call recent_news()
   const newsCallStep = recordStep({
     lineNumber: callNewsLine,
     depth: 0,
     stack: ["main()"],
     sectionId: "news",
     sectionLabel: "recent_news()",
+    stdout: "Calling recent_news(limit=6)...",
     env: [
-      { name: "next_call", typeTag: "fn", value: "recent_news(limit=6)" },
-      { name: "total_updates", typeTag: "int", value: news.length },
+      { name: "next_call", typeTag: "Callable", value: "recent_news(limit=6)" },
+      { name: "total_logged", typeTag: "int", value: news.length },
     ],
   });
   sections.push({
@@ -730,7 +763,8 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "recent_news()"],
     sectionId: "news",
     sectionLabel: "recent_news()",
-    env: [{ name: "latest", typeTag: "str", value: `${topNews[0]?.date ?? ""} · ${topNews[0]?.text.replace(/\*/g, "").slice(0, 64) ?? ""}` }],
+    stdout: "Streaming latest 6 milestones...",
+    env: [{ name: "limit", typeTag: "int", value: 6 }],
   });
   recordStep({
     lineNumber: newsHeadingLine,
@@ -738,33 +772,34 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "recent_news()"],
     sectionId: "news",
     sectionLabel: "recent_news()",
-    env: [{ name: "items", typeTag: "list", value: topNews.map((n) => n.date) }],
+    env: [{ name: "dates", typeTag: "list[6]", value: topNews.map((n) => n.date) }],
   });
   newsLines.forEach((ln, idx) => {
     const item = topNews[idx];
     recordStep({
       lineNumber: ln,
       depth: 2,
-      stack: ["main()", "recent_news()", `item[${idx}]`],
+      stack: ["main()", "recent_news()", `news[${idx}]`],
       sectionId: "news",
       sectionLabel: "recent_news()",
+      stdout: `[${item.date}] ${item.text.replace(/\*/g, "")}`,
       env: [
         { name: "idx", typeTag: "int", value: idx },
         { name: "date", typeTag: "str", value: item.date },
-        { name: "milestone", typeTag: "str", value: item.text.replace(/\*/g, "") },
+        { name: "event", typeTag: "str", value: item.text.replace(/\*/g, "") },
       ],
     });
   });
 
-  // Call world_model_lab()
   const labCallStep = recordStep({
     lineNumber: callLabLine,
     depth: 0,
     stack: ["main()"],
     sectionId: "lab",
     sectionLabel: "world_model_lab()",
+    stdout: "Calling world_model_lab(skin='naiwa', action='walk')...",
     env: [
-      { name: "next_call", typeTag: "fn", value: "world_model_lab()" },
+      { name: "next_call", typeTag: "Callable", value: "world_model_lab()" },
       { name: "skins", typeTag: "list[4]", value: ["奶蛙", "咧嘴奶蛙", "奶龙", "Steve"] },
     ],
   });
@@ -782,6 +817,7 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "world_model_lab()"],
     sectionId: "lab",
     sectionLabel: "world_model_lab()",
+    stdout: "Entered @trace.section('04 · Interactive Simulator')",
     env: [
       { name: "skin", typeTag: "str", value: "naiwa (64×64 dual-layer)" },
       { name: "actions", typeTag: "list[4]", value: ["walk", "mine", "place", "jump"] },
@@ -804,13 +840,14 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "world_model_lab()"],
     sectionId: "lab",
     sectionLabel: "world_model_lab()",
+    stdout: "Running symbolic world_step.py rollout synced to 3D voxel stage.",
     env: [
       {
         name: "world_step",
         typeTag: "dict",
         value: {
           state_space: "(x, y, vy, phi, z_t)",
-          gravity_range: "3.7 – 18.0 m/s²",
+          gravity: "3.7 – 18.0 m/s²",
           skin_layers: "Inner + Hat/Jacket/Sleeves/Pants",
           cad_teardown: true,
         },
@@ -818,15 +855,15 @@ export function buildPortfolioTrace(input: {
     ],
   });
 
-  // Call selected_publications()
   const pubsCallStep = recordStep({
     lineNumber: callPubsLine,
     depth: 0,
     stack: ["main()"],
     sectionId: "publications",
     sectionLabel: "selected_publications()",
+    stdout: "Calling selected_publications() -> list[Paper]...",
     env: [
-      { name: "next_call", typeTag: "fn", value: "selected_publications()" },
+      { name: "next_call", typeTag: "Callable", value: "selected_publications()" },
       { name: "accepted", typeTag: "int", value: accepted.length },
       { name: "preprints", typeTag: "int", value: preprints.length },
     ],
@@ -845,10 +882,11 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "selected_publications()"],
     sectionId: "publications",
     sectionLabel: "selected_publications()",
+    stdout: "Collecting 10 publications...",
     env: [
       { name: "accepted_count", typeTag: "int", value: accepted.length },
       { name: "preprint_count", typeTag: "int", value: preprints.length },
-      { name: "by_topic", typeTag: "dict", value: topicCounts },
+      { name: "by_topic", typeTag: "dict[str, int]", value: topicCounts },
     ],
   });
   recordStep({
@@ -857,7 +895,7 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "selected_publications()"],
     sectionId: "publications",
     sectionLabel: "selected_publications()",
-    env: [{ name: "by_topic", typeTag: "dict", value: topicCounts }],
+    env: [{ name: "by_topic", typeTag: "dict[str, int]", value: topicCounts }],
   });
   recordStep({
     lineNumber: acceptedSubLine,
@@ -904,36 +942,37 @@ export function buildPortfolioTrace(input: {
       stack: ["main()", "selected_publications()", `paper('${pub.shortTitle}')`],
       sectionId: "publications",
       sectionLabel: "selected_publications()",
+      stdout: `papers[${idx}] = Paper('${pub.shortTitle}', venue='${pub.meta}')`,
       bibtex: pub.bibtex,
       env: [
-        { name: "paper", typeTag: "str", value: pub.shortTitle },
+        { name: "papers_len", typeTag: "int", value: idx + 1 },
         {
-          name: "metadata",
-          typeTag: "dict",
+          name: "current_paper",
+          typeTag: "Paper",
           value: {
+            title: pub.shortTitle,
             venue: pub.meta,
             status: pub.status,
             topic: pub.topic,
             date: pub.date,
             role: roleStr,
-            representative: pub.featured,
           },
         },
-        { name: "artifacts", typeTag: "list", value: pub.links.map((l) => l.label) },
+        { name: "links", typeTag: "list", value: pub.links.map((l) => l.label) },
       ],
     });
   });
 
-  // Call experience_and_systems()
   const expCallStep = recordStep({
     lineNumber: callExpLine,
     depth: 0,
     stack: ["main()"],
     sectionId: "experience",
     sectionLabel: "experience_and_systems()",
+    stdout: "Calling experience_and_systems()...",
     env: [
-      { name: "next_call", typeTag: "fn", value: "experience_and_systems()" },
-      { name: "groups", typeTag: "list", value: experienceGroups.map((g) => g.title) },
+      { name: "next_call", typeTag: "Callable", value: "experience_and_systems()" },
+      { name: "tracks", typeTag: "list", value: experienceGroups.map((g) => g.title) },
     ],
   });
   sections.push({
@@ -950,7 +989,7 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "experience_and_systems()"],
     sectionId: "experience",
     sectionLabel: "experience_and_systems()",
-    env: [{ name: "groups", typeTag: "list", value: experienceGroups.map((g) => g.title) }],
+    env: [{ name: "tracks", typeTag: "list", value: experienceGroups.map((g) => g.title) }],
   });
   recordStep({
     lineNumber: expHeadingLine,
@@ -967,6 +1006,7 @@ export function buildPortfolioTrace(input: {
       stack: ["main()", "experience_and_systems()", groupTitle],
       sectionId: "experience",
       sectionLabel: "experience_and_systems()",
+      stdout: `[${item.date}] ${item.title}`,
       env: [
         {
           name: "role",
@@ -988,6 +1028,7 @@ export function buildPortfolioTrace(input: {
       stack: ["main()", "experience_and_systems()", `pr('${item.project}')`],
       sectionId: "experience",
       sectionLabel: "experience_and_systems()",
+      stdout: `Merged upstream PRs in ${item.project}: ${item.prs.map((p) => p.label).join(", ")}`,
       env: [
         {
           name: "upstream_pr",
@@ -995,30 +1036,30 @@ export function buildPortfolioTrace(input: {
           value: {
             project: item.project,
             prs: item.prs.map((p) => p.label),
-            summary: item.summary,
+            fix: item.summary,
           },
         },
       ],
     });
   });
 
-  // Final return in main()
   recordStep({
     lineNumber: mainReturnLine,
     depth: 0,
     stack: ["main()"],
     sectionId: "main",
     sectionLabel: "main()",
+    stdout: "Process finished with exit code 0 — Portfolio ready.",
     env: [
       {
-        name: "return_val",
-        typeTag: "dict",
+        name: "return",
+        typeTag: "Portfolio",
         value: {
           name: profile.name,
           papers: publications.length,
           accepted: accepted.length,
           current_lab: "FreedomAI, CUHK-Shenzhen",
-          status: "open_to_collaboration",
+          exit_code: 0,
         },
       },
     ],

@@ -1,7 +1,9 @@
 import { CopyEmailButton } from "@/components/copy-email-button";
 import { InterestGrid } from "@/components/interest-grid";
+import { NailongAvatar } from "@/components/nailong-avatar";
 import { PublicationsSection } from "@/components/publications-section";
 import { ResearchCopilot } from "@/components/research-copilot";
+import { SteveWorldLab } from "@/components/steve-world-lab";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TopbarNav } from "@/components/topbar-nav";
 import { VisitorMap } from "@/components/visitor-map";
@@ -201,6 +203,7 @@ export default function Home() {
         <div className="academic-layout">
           <aside className="sidebar-column">
             <div className="sidebar-card">
+              <NailongAvatar />
               <div className="profile-block">
                 <span className="affiliation-pill">
                   <span className="affiliation-dot" aria-hidden="true" />
@@ -306,6 +309,15 @@ export default function Home() {
                   </article>
                 ))}
               </div>
+            </section>
+
+            <section id="world-model" className="content-section">
+              <SectionHeading
+                kicker="Interactive 3D Lab"
+                title="World Model & Code World Model"
+                meta="Three.js teardown · drag to orbit · inspect latent z_t & transition code"
+              />
+              <SteveWorldLab />
             </section>
 
             <section id="publications" className="content-section">

@@ -20,10 +20,10 @@ export const MINECRAFT_SKINS: MinecraftSkinPreset[] = [
   },
   {
     id: "naiwa-laugh",
-    label: "狂笑奶蛙",
-    badge: "Laughing Naiwa · 3D Eyes",
+    label: "咧嘴奶蛙",
+    badge: "Grinning Naiwa · 64×64",
     src: "/skins/naiwa-laugh.png",
-    credit: "LittleSkin #937449 (zane)",
+    credit: "LittleSkin #928924 (Lubaba007)",
   },
   {
     id: "nailong",

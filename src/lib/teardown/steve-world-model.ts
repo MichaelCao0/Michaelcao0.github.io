@@ -150,7 +150,7 @@ export function sampleSteveWorld(
       reward: shattered ? 1.0 : Number((blockProgress * 0.65).toFixed(2)),
       activeCodeLine,
       transitionSummary: shattered
-        ? "mine · block broken (+1.00)"
+        ? "mine · broke (+1.00)"
         : `mine · hp=${Math.round((1 - blockProgress) * 100)}%`,
     };
   }
@@ -225,7 +225,7 @@ export function sampleSteveWorld(
       latentNorm: 1.35 + clamp(yPhys / 3.0, 0, 0.6),
       reward: Number((0.5 + yPhys * 0.18).toFixed(2)),
       activeCodeLine,
-      transitionSummary: `jump · y=${yPhys.toFixed(2)}m vy=${vy.toFixed(1)}`,
+      transitionSummary: `jump · y=${(yPhys * 0.5).toFixed(2)}m`,
     };
   }
 

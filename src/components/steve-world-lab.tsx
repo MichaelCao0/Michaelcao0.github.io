@@ -766,9 +766,9 @@ export function SteveWorldLab() {
     let rafId = 0;
     let smoothExplode = 0;
     let lastHudUpdate = 0;
-    const startTime = performance.now();
-    let prevTime = startTime;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let simTime = 0;
+    let lastAction: SteveAction = stateRef.current.action;
+    let prevTime: number | null = null;
 
     const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
@@ -777,10 +777,21 @@ export function SteveWorldLab() {
         return;
       }
 
-      const dt = Math.min((now - prevTime) / 1000, 0.05);
+      if (prevTime === null) {
+        prevTime = now;
+      }
+      const dt = Math.max(0, Math.min((now - prevTime) / 1000, 0.05));
       prevTime = now;
-      const elapsed = reducedMotion ? 0 : (now - startTime) / 1000;
       const current = stateRef.current;
+
+      // Reset action cycle cleanly on action switch and always advance interactive 3D simulator
+      if (current.action !== lastAction) {
+        lastAction = current.action;
+        simTime = 0;
+      } else {
+        simTime += dt;
+      }
+      const elapsed = simTime;
 
       smoothExplode += (current.explode - smoothExplode) * Math.min(1, dt * 8);
 
@@ -1165,6 +1176,7 @@ export function SteveWorldLab() {
                 className={`world-action-btn ${action === act ? "is-active" : ""}`}
                 onClick={() => {
                   setAutoTour(false);
+                  stateRef.current.action = act;
                   setAction(act);
                 }}
               >

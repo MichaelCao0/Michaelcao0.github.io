@@ -373,10 +373,9 @@ export function NailongAvatar() {
     let rafId = 0;
     let explodeProgress = 0;
     let duangBlend = 0;
+    let simClock = 0;
     let duangClock = 0;
-    const startTime = performance.now();
-    let prevTime = startTime;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let prevTime: number | null = null;
 
     const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
@@ -385,9 +384,13 @@ export function NailongAvatar() {
         return;
       }
 
-      const dt = Math.min((now - prevTime) / 1000, 0.05);
+      if (prevTime === null) {
+        prevTime = now;
+      }
+      const dt = Math.max(0, Math.min((now - prevTime) / 1000, 0.05));
       prevTime = now;
-      const elapsed = reducedMotion ? 0 : (now - startTime) / 1000;
+      simClock += dt;
+      const elapsed = simClock;
       const currentMode = modeRef.current;
 
       // Crossfade native skeletal clips between Idle and Duang (Run)
@@ -403,11 +406,8 @@ export function NailongAvatar() {
         from.crossFadeTo(to, 0.18, false);
         activeClip = wantClip;
       }
-      // Respect reducedMotion for passive idle, but always animate when user explicitly activates Duang
       if (mixer) {
-        if (!reducedMotion || currentMode === "wave") {
-          mixer.update(dt);
-        }
+        mixer.update(dt);
       }
       if (currentMode === "wave") {
         duangClock += dt;

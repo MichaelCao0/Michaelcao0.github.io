@@ -109,7 +109,7 @@ const CJK_QUERY_ALIASES: Array<[string, string]> = [
   ["清华", "tsinghua"],
   ["南京大学", "nanjing"],
   ["南大", "nanjing"],
-  ["深圳", "shenzhen loop"],
+  ["深圳", "cuhk shenzhen freedomai"],
   ["港中深", "cuhk shenzhen"],
   ["影石", "insta360"],
   ["智元", "agibot"],
@@ -256,7 +256,7 @@ export function buildPresetSynthesis(
       segments: [
         {
           id: "w1",
-          text: "Bridging predictive modeling and embodied control, From Prediction to Control surveys closed-loop world models for robot learning, aligned with ongoing research at Shenzhen Loop Area Institute (FreedomAI, CUHK-Shenzhen)",
+          text: "Bridging predictive modeling and embodied control, From Prediction to Control surveys closed-loop world models for robot learning, aligned with ongoing research at FreedomAI, CUHK-Shenzhen",
           citations: [1].filter((n) => n <= sources.length),
         },
         {
@@ -272,7 +272,7 @@ export function buildPresetSynthesis(
       ],
       trace: [
         { tool: "retrieve_publications", arg: 'topic="World Models"', result: `${sources.length} works matched`, ms: 108 },
-        { tool: "cross_ref_experience", arg: 'org="Loop Institute · AgiBot"', result: "2 roles linked", ms: 98 },
+        { tool: "cross_ref_experience", arg: 'org="FreedomAI (CUHK-Shenzhen) · AgiBot"', result: "2 roles linked", ms: 98 },
         { tool: "verify_citations", arg: 'focus="embodied & latent control"', result: "grounded", ms: 134 },
       ],
     };
@@ -298,7 +298,7 @@ export function buildPresetSynthesis(
       },
       {
         id: "o3",
-        text: "Recent research at Shenzhen Loop Area Institute, Tsinghua NLP Group, NJU Link Lab, Insta360, and AgiBot connects omni-modal evaluation with closed-loop robot world models and efficient RL deployment",
+        text: "Recent research at FreedomAI (CUHK-Shenzhen), Tsinghua NLP Group, NJU Link Lab, Insta360, and AgiBot connects omni-modal evaluation with closed-loop robot world models and efficient RL deployment",
         citations: [3].filter((n) => n <= sources.length),
       },
     ],

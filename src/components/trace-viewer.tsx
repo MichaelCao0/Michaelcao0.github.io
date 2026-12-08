@@ -8,6 +8,13 @@ import { SteveWorldLab } from "@/components/steve-world-lab";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { Publication } from "@/data/site";
 import {
+  findPaperCitation,
+  formatSnapshotDate,
+  SCHOLAR_PROFILE_URL,
+  useLiveCitations,
+  type CiteBeatSnapshot,
+} from "@/lib/citations";
+import {
   findStepForLine,
   stepIntoBack,
   stepIntoForward,
@@ -155,11 +162,13 @@ function venueTone(venue: string) {
 
 function RenderedTraceBlock({
   block,
+  citationSnapshot,
   copiedBibId,
   onCopyBib,
   onZoomImage,
 }: {
   block: TraceBlock;
+  citationSnapshot: CiteBeatSnapshot;
   copiedBibId: string | null;
   onCopyBib: (pub: Publication) => void;
   onZoomImage: (src: string, alt: string) => void;
@@ -209,9 +218,28 @@ function RenderedTraceBlock({
         <h3 className="trace-h3">{block.title}</h3>
       );
 
-    case "metrics":
+    case "metrics": {
+      const { citations, hIndex, i10Index } = citationSnapshot.metrics;
+      const delta = citationSnapshot.period.citationDelta;
+      const idxText = [hIndex !== null ? `h-index ${hIndex}` : null, i10Index !== null ? `i10 ${i10Index}` : null]
+        .filter(Boolean)
+        .join(" · ");
       return (
         <div className="trace-metrics-strip">
+          <a
+            href={citationSnapshot.source.profileUrl || SCHOLAR_PROFILE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="trace-metric-cell trace-metric-live"
+            title={`Google Scholar via CiteBeat (${formatSnapshotDate(citationSnapshot)})`}
+          >
+            <div className="trace-metric-head">
+              <strong className="trace-metric-val">{citations}</strong>
+              {delta && delta > 0 ? <span className="trace-metric-delta">+{delta}</span> : null}
+              <span className="trace-metric-lbl">Citations</span>
+            </div>
+            <span className="trace-metric-det">{idxText || "Google Scholar"}</span>
+          </a>
           {block.items.map((item) => (
             <div key={item.label} className="trace-metric-cell">
               <div className="trace-metric-head">
@@ -223,6 +251,7 @@ function RenderedTraceBlock({
           ))}
         </div>
       );
+    }
 
     case "pillars":
       return (
@@ -273,6 +302,7 @@ function RenderedTraceBlock({
     case "paper": {
       const pub = block.publication;
       const isCopied = copiedBibId === pub.id;
+      const cite = findPaperCitation(citationSnapshot, pub);
       return (
         <article className={`trace-paper-row ${pub.featured ? "is-featured" : ""}`}>
           {pub.image ? (
@@ -322,6 +352,18 @@ function RenderedTraceBlock({
               >
                 {isCopied ? "BibTeX Copied ✓" : "BibTeX"}
               </button>
+              {cite && cite.citations > 0 ? (
+                <a
+                  href={cite.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="trace-cite-pill"
+                  title="Live Google Scholar citation count via CiteBeat"
+                >
+                  Cited {cite.citations}
+                  {cite.delta && cite.delta > 0 ? ` (+${cite.delta})` : ""}
+                </a>
+              ) : null}
             </div>
           </div>
         </article>
@@ -364,6 +406,7 @@ function RenderedTraceBlock({
 }
 
 export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
+  const { snapshot: citationSnapshot } = useLiveCitations();
   const [stepIndex, setStepIndex] = useState(0);
   const [rawMode, setRawMode] = useState(false);
   const [animateMode, setAnimateMode] = useState(false);
@@ -383,6 +426,59 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
 
   const totalSteps = trace.steps.length;
   const activeStep = trace.steps[Math.min(Math.max(0, stepIndex), totalSteps - 1)];
+
+  // Enrich active debugger locals with real-time CiteBeat citations
+  const liveEnv = useMemo(() => {
+    const activeLine = trace.lines[activeStep.lineNumber - 1];
+    const isPaperStep = activeLine?.render?.kind === "paper";
+    const paperCite =
+      isPaperStep && activeLine.render?.kind === "paper"
+        ? findPaperCitation(citationSnapshot, activeLine.render.publication)
+        : null;
+
+    const base = activeStep.env.map((entry) => {
+      if (entry.name === "current_paper" && paperCite && typeof entry.value === "object" && !Array.isArray(entry.value)) {
+        return {
+          ...entry,
+          value: {
+            ...entry.value,
+            citations: paperCite.citations,
+            ...(paperCite.delta && paperCite.delta > 0 ? { delta: `+${paperCite.delta}` } : {}),
+          },
+        };
+      }
+      if (entry.name === "metrics" && typeof entry.value === "object" && !Array.isArray(entry.value)) {
+        return {
+          ...entry,
+          value: {
+            citations: citationSnapshot.metrics.citations,
+            h_index: citationSnapshot.metrics.hIndex ?? 6,
+            ...entry.value,
+          },
+        };
+      }
+      return entry;
+    });
+
+    if (activeStep.sectionId === "main" || activeStep.sectionId === "about") {
+      const hasLive = base.some((e) => e.name === "scholar_live");
+      if (!hasLive) {
+        return [
+          ...base,
+          {
+            name: "scholar_live",
+            typeTag: "CiteBeat",
+            value: {
+              citations: citationSnapshot.metrics.citations,
+              h_index: citationSnapshot.metrics.hIndex ?? 6,
+              synced: formatSnapshotDate(citationSnapshot),
+            },
+          },
+        ];
+      }
+    }
+    return base;
+  }, [activeStep, citationSnapshot, trace.lines]);
 
   // Propagate step reach indices cleanly across non-steppable lines so Animate [A] dims future blocks uniformly
   const lineReachStep = useMemo(() => {
@@ -897,6 +993,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
 
                       <RenderedTraceBlock
                         block={line.render}
+                        citationSnapshot={citationSnapshot}
                         copiedBibId={copiedBibId}
                         onCopyBib={copyBibtex}
                         onZoomImage={(src, alt) => setLightbox({ src, alt })}
@@ -970,7 +1067,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
               <div className="trace-env-section">
                 <span className="trace-env-sec-label">Frame Locals</span>
                 <div className="trace-env-vars">
-                  {activeStep.env.map((entry) => (
+                  {liveEnv.map((entry) => (
                     <div key={entry.name} className="trace-env-var">
                       <div className="trace-env-var-head">
                         <code className="trace-env-var-name">{entry.name}</code>

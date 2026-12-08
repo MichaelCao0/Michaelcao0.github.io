@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { CopyEmailButton } from "@/components/copy-email-button";
 import { InterestGrid } from "@/components/interest-grid";
+import { LiveMetricStrip } from "@/components/live-metric-strip";
 import { NailongAvatar } from "@/components/nailong-avatar";
 import { PublicationsSection } from "@/components/publications-section";
 import { ResearchCopilot } from "@/components/research-copilot";
@@ -142,24 +143,6 @@ function LinkIcon({ name }: { name: IconName }) {
   }
 }
 
-function MetricStrip({
-  metrics,
-}: {
-  metrics: Array<{ value: string; label: string; detail: string }>;
-}) {
-  return (
-    <div className="metric-strip" aria-label="Research highlights">
-      {metrics.map((metric) => (
-        <div key={metric.label} className="metric-card">
-          <strong className="metric-value">{metric.value}</strong>
-          <span className="metric-label">{metric.label}</span>
-          <span className="metric-detail">{metric.detail}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function Home() {
   const publications = getPublications();
   const acceptedPapers = publications.filter((item) => item.status === "accepted");
@@ -279,8 +262,8 @@ export default function Home() {
                 <p className="intro-copy">{intro}</p>
               </div>
 
-              <MetricStrip
-                metrics={[
+              <LiveMetricStrip
+                staticMetrics={[
                   {
                     value: String(publications.length),
                     label: "Selected Works",

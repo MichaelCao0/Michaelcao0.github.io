@@ -5,6 +5,7 @@ import { KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, u
 
 import { cleanAuthorName, splitAuthorAffixes } from "@/data/copilot-engine";
 import type { Publication, PublicationLink } from "@/data/site";
+import { findPaperCitation, useLiveCitations, type CiteBeatPaper } from "@/lib/citations";
 
 type StatusFilter = "all" | "accepted" | "preprint";
 
@@ -180,12 +181,14 @@ function PublicationCard({
   profileName,
   staggerIndex,
   isSpotlighted,
+  citation,
   onPreview,
 }: {
   item: Publication;
   profileName: string;
   staggerIndex: number;
   isSpotlighted: boolean;
+  citation: CiteBeatPaper | null;
   onPreview: (paper: Publication, trigger: HTMLButtonElement | null) => void;
 }) {
   const [showBib, setShowBib] = useState(false);
@@ -327,6 +330,21 @@ function PublicationCard({
             </svg>
             <span>BibTeX</span>
           </button>
+
+          {citation && citation.citations > 0 ? (
+            <a
+              href={citation.url}
+              target="_blank"
+              rel="noreferrer"
+              className="publication-cite-pill"
+              title="Live Google Scholar citation count via CiteBeat"
+            >
+              <span>Cited by {citation.citations}</span>
+              {citation.delta && citation.delta > 0 ? (
+                <span className="publication-cite-delta">+{citation.delta}</span>
+              ) : null}
+            </a>
+          ) : null}
         </div>
 
         <div
@@ -360,6 +378,7 @@ export function PublicationsSection({
   publications: Publication[];
   profileName: string;
 }) {
+  const { snapshot: citationSnapshot } = useLiveCitations();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [topicFilter, setTopicFilter] = useState<string>("All");
   const [previewPaper, setPreviewPaper] = useState<Publication | null>(null);
@@ -753,6 +772,7 @@ export function PublicationsSection({
                       profileName={profileName}
                       staggerIndex={idx}
                       isSpotlighted={spotlightId === item.id}
+                      citation={findPaperCitation(citationSnapshot, item)}
                       onPreview={(paper, trigger) => {
                         lastTriggerRef.current = trigger;
                         setPreviewPaper(paper);

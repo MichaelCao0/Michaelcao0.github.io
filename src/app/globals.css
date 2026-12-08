@@ -803,8 +803,8 @@ input:focus-visible {
 
   .metric-strip {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.7rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
   }
 
   .metric-card {
@@ -815,9 +815,45 @@ input:focus-visible {
     border-top: 2.5px solid var(--accent);
     border-radius: 10px;
     background: color-mix(in srgb, var(--panel) 90%, transparent);
-    padding: 0.88rem 1rem;
+    padding: 0.85rem 0.92rem;
     box-shadow: var(--shadow-sm);
+    text-decoration: none;
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  .metric-card-live:hover {
+    border-color: var(--accent-border);
+  }
+
+  .metric-value-row {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.36rem;
+  }
+
+  .metric-delta {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.05rem 0.36rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .metric-live-dot {
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: 0.34rem;
+    border-radius: 999px;
+    background: var(--line-strong);
+    vertical-align: middle;
+  }
+
+  .metric-live-dot.is-live {
+    background: #22a06b;
+    box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.2);
   }
 
   .metric-card:hover {
@@ -2168,6 +2204,34 @@ input:focus-visible {
     pointer-events: none;
   }
 
+  .publication-cite-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.24rem 0.58rem;
+    border-radius: 7px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .publication-cite-pill:hover {
+    border-color: var(--accent);
+  }
+
+  .publication-cite-delta {
+    font-weight: 700;
+    padding: 0.02rem 0.28rem;
+    border-radius: 999px;
+    background: var(--panel);
+    font-size: 0.66rem;
+  }
+
   /* ── BibTeX Drawer ── */
   .bibtex-drawer {
     margin-top: 0.35rem;
@@ -3339,7 +3403,10 @@ input:focus-visible {
     padding: 1.25rem 1.2rem;
   }
 
-  .metric-strip,
+  .metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .interest-grid {
     grid-template-columns: minmax(0, 1fr);
   }

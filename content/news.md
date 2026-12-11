@@ -1,3 +1,4 @@
+- 2026-12 | 📚 Co-authored *3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications* (survey on executable 3D & Code World Models).
 - 2026-12 | 🎉 *LVSG-Bench* was accepted to the AACL-IJCNLP 2026 ARRSI Workshop.
 - 2026-11 | 📚 Co-authored *From Prediction to Control: A Survey of Closed-Loop World Models for Robot Learning*.
 - 2026-09 | 🚀 1 paper was accepted to NeurIPS 2026.

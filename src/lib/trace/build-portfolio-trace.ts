@@ -151,6 +151,9 @@ function pyQuote(text: string, maxLen = 78): string {
 }
 
 function paperNote(pub: Publication): string {
+  if (pub.id === "3d-coding") {
+    return "Unified survey of 3D coding—connecting executable 3D programs, CAD/physics kernels, coding agents, and Code World Models.";
+  }
   if (pub.id === "lvsg-bench") {
     return "2nd author · grounded long-form video-to-script generation benchmark with scene and event diagnostics.";
   }

@@ -1,3 +1,15 @@
+## 3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications
+
+date: 2026-12
+status: preprint
+topic: World Models
+meta: arXiv 2026
+authors: Junwei He, Hongbo Ma, Qinfeng Xiao, Jiakui Hu, Heyuan Li, Xiangchen Yin, Meng Luo, Runyi Yang, Liaoyuan Fan, Yapeng Mi, Song Wang, Yanjun Zhao, Yuanhao Su, Xiao Cui, Jie Huang, Zhe Cao, Dubing Chen, Sibo Wang, Shuangkang Fang, Guanting Dong, Guanyu Jiang, Rui Huang, Yiwu Zhong, Xiaoguang Han, Chenfanfu Jiang, Houqiang Li, Ping Luo, Marc Pollefeys, Luc Van Gool
+note: A unified survey of 3D coding—representing spatial and dynamic 3D content as executable programs across CAD, procedural geometry, physics simulation, coding agents, and Code World Models.
+image: /publications/previews/3d-coding.webp
+imageFit: contain
+links: Paper|https://arxiv.org/abs/2612.17181, Project|https://halley-lab.github.io/3d-coding/, Collection|https://github.com/Halley-Lab/Awesome-3D-Coding
+
 ## LVSG-Bench: Grounded Long-Form Video-to-Script Generation with Scene and Event Diagnostics
 
 date: 2026-12

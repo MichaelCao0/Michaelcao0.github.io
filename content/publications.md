@@ -1,3 +1,14 @@
+## LVSG-Bench: Grounded Long-Form Video-to-Script Generation with Scene and Event Diagnostics
+
+date: 2026-12
+status: accepted
+topic: MLLMs
+meta: AACL-IJCNLP 2026 ARRSI Workshop
+authors: Yanghai Wang, Zhe Cao, Yuanxing Zhang, Yifan Yao, Jiahao Wang, Liang Gong, Zijie Zhang, Zhiyu Pan, Zhidong Gan, Minxin Dai, Yonghong Lin, Shihao Li, Qianqian Xie, Xintao Wang, Jiaheng Liu
+note: A benchmark for grounded long-form video-to-script generation featuring fine-grained scene and event diagnostics.
+imageLabel: LVSG-Bench
+links: Workshop|https://ar-rsi.github.io/
+
 ## From Prediction to Control: A Survey of Closed-Loop World Models for Robot Learning
 
 date: 2026-11
@@ -24,7 +35,7 @@ date: 2026-09
 status: accepted
 featured: true
 topic: MLLMs
-meta: ICML 2026 · CVPR 2026 VGBE Oral
+meta: ICML 2026 · CVPR 2026 VGBE Workshop Oral
 authors: Zhe Cao*, Tao Wang*, Jiaming Wang*, Yanghai Wang*, Yuanxing Zhang, Jialu Chen, Miao Deng, Jiahao Wang, Yubin Guo, Chenxi Liao, Yize Zhang, Zhaoxiang Zhang, Jiaheng Liu
 note: A unified benchmark for evaluating text-to-audio-video generation across instruction following, perceptual realism, and cross-modal synchronization.
 image: /publications/previews/t2av-compass.png

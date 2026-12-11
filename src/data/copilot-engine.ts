@@ -187,7 +187,7 @@ export function buildPresetSynthesis(
       segments: [
         {
           id: "m1",
-          text: "In omni-modal evaluation and generation, Zhe Cao co-led T2AV-Compass (ICML 2026 & CVPR 2026 VGBE Oral) to unify evaluation across instruction following, perceptual realism, and cross-modal audio-video synchronization",
+          text: "In omni-modal evaluation and generation, Zhe Cao co-led T2AV-Compass (ICML 2026; CVPR 2026 VGBE Workshop Oral) to unify evaluation across instruction following, perceptual realism, and cross-modal audio-video synchronization",
           citations: [1].filter((n) => n <= sources.length),
         },
         {
@@ -209,7 +209,7 @@ export function buildPresetSynthesis(
           ms: 112,
         },
         { tool: "cross_ref_experience", arg: 'org="NJU Link Lab · Insta360"', result: "2 roles linked", ms: 96 },
-        { tool: "verify_citations", arg: 'venues="ICML · CVPR Oral · EMNLP · ICLR"', result: "grounded", ms: 132 },
+        { tool: "verify_citations", arg: 'venues="ICML · EMNLP · ICLR · Workshop Oral"', result: "grounded", ms: 132 },
       ],
     };
   }
@@ -293,7 +293,7 @@ export function buildPresetSynthesis(
       },
       {
         id: "o2",
-        text: "Representative accepted works span ICML 2026 & CVPR 2026 VGBE Oral (T2AV-Compass, co-first author), NeurIPS 2026 (Frontier-Eng on self-evolving agents), EMNLP 2026, and ICLR 2026 (SafeDialBench & OmniVideoBench)",
+        text: "Representative accepted works span ICML 2026 (T2AV-Compass, co-first author; CVPR 2026 VGBE Workshop Oral), NeurIPS 2026 (Frontier-Eng on self-evolving agents), EMNLP 2026, and ICLR 2026 (SafeDialBench & OmniVideoBench)",
         citations: [1, 2, 4].filter((n) => n <= sources.length),
       },
       {
@@ -304,7 +304,7 @@ export function buildPresetSynthesis(
     ],
     trace: [
       { tool: "index_portfolio", arg: `papers=${publications.length}`, result: `${publications.filter((p) => p.status === "accepted").length} accepted · ${publications.filter((p) => p.status === "preprint").length} preprints`, ms: 114 },
-      { tool: "rank_highlights", arg: 'criteria="oral + flagship venues"', result: `${sources.length} core citations`, ms: 98 },
+      { tool: "rank_highlights", arg: 'criteria="flagship venues + co-first"', result: `${sources.length} core citations`, ms: 98 },
       { tool: "verify_citations", arg: 'mode="strict_grounding"', result: "100% verified", ms: 128 },
     ],
   };

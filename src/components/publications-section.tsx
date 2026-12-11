@@ -5,7 +5,12 @@ import { KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, u
 
 import { cleanAuthorName, splitAuthorAffixes } from "@/data/copilot-engine";
 import type { Publication, PublicationLink } from "@/data/site";
-import { findPaperCitation, useLiveCitations, type CiteBeatPaper } from "@/lib/citations";
+import {
+  findPaperCitation,
+  formatPaperSourceTooltip,
+  useLiveCitations,
+  type CiteBeatPaper,
+} from "@/lib/citations";
 
 type StatusFilter = "all" | "accepted" | "preprint";
 
@@ -337,7 +342,7 @@ function PublicationCard({
               target="_blank"
               rel="noreferrer"
               className="publication-cite-pill"
-              title="Live Google Scholar citation count via CiteBeat"
+              title={formatPaperSourceTooltip(citation)}
             >
               <span>Cited by {citation.citations}</span>
               {citation.delta && citation.delta > 0 ? (
@@ -463,7 +468,7 @@ export function PublicationsSection({
       return [];
     }
     if (statusFilter === "accepted") {
-      return [{ title: "Accepted Conference Papers", items: filtered }];
+      return [{ title: "Accepted Conference & Workshop Papers", items: filtered }];
     }
     if (statusFilter === "preprint") {
       return [{ title: "Preprints & Surveys", items: filtered }];
@@ -471,7 +476,7 @@ export function PublicationsSection({
     const accepted = filtered.filter((item) => item.status === "accepted");
     const preprints = filtered.filter((item) => item.status === "preprint");
     return [
-      ...(accepted.length > 0 ? [{ title: "Accepted Conference Papers", items: accepted }] : []),
+      ...(accepted.length > 0 ? [{ title: "Accepted Conference & Workshop Papers", items: accepted }] : []),
       ...(preprints.length > 0 ? [{ title: "Preprints & Surveys", items: preprints }] : []),
     ];
   }, [filtered, statusFilter]);

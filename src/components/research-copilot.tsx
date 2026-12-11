@@ -272,7 +272,7 @@ export function ResearchCopilot({
             type="text"
             value={customQuery}
             onChange={(e) => setCustomQuery(e.target.value)}
-            placeholder="Query papers, venues, methods (e.g., CVPR Oral, hallucination, AgiBot)…"
+            placeholder="Query papers, venues, methods (e.g., ICML, NeurIPS, hallucination, AgiBot)…"
             aria-label="Query across publications and research experience"
             className="copilot-input"
           />

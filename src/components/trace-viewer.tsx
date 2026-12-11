@@ -9,7 +9,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import type { Publication } from "@/data/site";
 import {
   findPaperCitation,
+  formatPaperSourceTooltip,
   formatSnapshotDate,
+  formatSourceBreakdown,
   SCHOLAR_PROFILE_URL,
   useLiveCitations,
   type CiteBeatSnapshot,
@@ -153,7 +155,9 @@ function venueTone(venue: string) {
     lower.includes("neurips") ||
     lower.includes("iclr") ||
     lower.includes("emnlp") ||
-    lower.includes("cvpr")
+    lower.includes("cvpr") ||
+    lower.includes("acl") ||
+    lower.includes("arrsi")
   ) {
     return "is-top";
   }
@@ -221,6 +225,7 @@ function RenderedTraceBlock({
     case "metrics": {
       const { citations, hIndex, i10Index } = citationSnapshot.metrics;
       const delta = citationSnapshot.period.citationDelta;
+      const sourceSummary = formatSourceBreakdown(citationSnapshot);
       const idxText = [hIndex !== null ? `h-index ${hIndex}` : null, i10Index !== null ? `i10 ${i10Index}` : null]
         .filter(Boolean)
         .join(" · ");
@@ -231,7 +236,7 @@ function RenderedTraceBlock({
             target="_blank"
             rel="noreferrer"
             className="trace-metric-cell trace-metric-live"
-            title={`Google Scholar via CiteBeat (${formatSnapshotDate(citationSnapshot)})`}
+            title={`Google Scholar + Semantic Scholar (${sourceSummary} · ${formatSnapshotDate(citationSnapshot)})`}
           >
             <div className="trace-metric-head">
               <strong className="trace-metric-val">{citations}</strong>
@@ -358,7 +363,7 @@ function RenderedTraceBlock({
                   target="_blank"
                   rel="noreferrer"
                   className="trace-cite-pill"
-                  title="Live Google Scholar citation count via CiteBeat"
+                  title={formatPaperSourceTooltip(cite)}
                 >
                   Cited {cite.citations}
                   {cite.delta && cite.delta > 0 ? ` (+${cite.delta})` : ""}
@@ -443,6 +448,8 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
           value: {
             ...entry.value,
             citations: paperCite.citations,
+            ...(typeof paperCite.gsCitations === "number" ? { gs_cites: paperCite.gsCitations } : {}),
+            ...(typeof paperCite.s2Citations === "number" ? { s2_cites: paperCite.s2Citations } : {}),
             ...(paperCite.delta && paperCite.delta > 0 ? { delta: `+${paperCite.delta}` } : {}),
           },
         };
@@ -452,7 +459,8 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
           ...entry,
           value: {
             citations: citationSnapshot.metrics.citations,
-            h_index: citationSnapshot.metrics.hIndex ?? 6,
+            sources: formatSourceBreakdown(citationSnapshot),
+            h_index: citationSnapshot.metrics.hIndex ?? 7,
             ...entry.value,
           },
         };
@@ -467,10 +475,16 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
           ...base,
           {
             name: "scholar_live",
-            typeTag: "CiteBeat",
+            typeTag: citationSnapshot.source.provider === "combined" ? "GS + S2" : "CiteBeat",
             value: {
               citations: citationSnapshot.metrics.citations,
-              h_index: citationSnapshot.metrics.hIndex ?? 6,
+              ...(typeof citationSnapshot.metrics.gsCitations === "number"
+                ? { gs_cites: citationSnapshot.metrics.gsCitations }
+                : {}),
+              ...(typeof citationSnapshot.metrics.s2Citations === "number"
+                ? { s2_cites: citationSnapshot.metrics.s2Citations }
+                : {}),
+              h_index: citationSnapshot.metrics.hIndex ?? 7,
               synced: formatSnapshotDate(citationSnapshot),
             },
           },

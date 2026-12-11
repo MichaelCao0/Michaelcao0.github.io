@@ -8,8 +8,11 @@ export type CiteBeatPaper = {
   id: string;
   title: string;
   citations: number;
+  gsCitations?: number | null;
+  s2Citations?: number | null;
   delta: number | null;
   url: string;
+  s2Url?: string;
 };
 
 export type CiteBeatSnapshot = {
@@ -19,11 +22,14 @@ export type CiteBeatSnapshot = {
   source: {
     provider: string;
     authorId: string;
+    s2AuthorId?: string;
     profileUrl: string;
     fetchedAt: string;
   };
   metrics: {
     citations: number;
+    gsCitations?: number | null;
+    s2Citations?: number | null;
     hIndex: number | null;
     i10Index: number | null;
     paperCount: number;
@@ -41,6 +47,8 @@ export const SCHOLAR_PROFILE_URL =
   "https://scholar.google.com/citations?user=p-Rt0KUAAAAJ&hl=en";
 
 const CITEBEAT_SOURCES = [
+  "https://raw.githubusercontent.com/MichaelCao0/MichaelCao0/main/research/citations.json",
+  "https://cdn.jsdelivr.net/gh/MichaelCao0/MichaelCao0@main/research/citations.json",
   "https://raw.githubusercontent.com/MichaelCao0/MichaelCao0/main/research/citebeat.json",
   "https://cdn.jsdelivr.net/gh/MichaelCao0/MichaelCao0@main/research/citebeat.json",
 ];
@@ -49,97 +57,129 @@ const CITEBEAT_SOURCES = [
 export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
   schema: "citation.snapshot",
   schemaVersion: 1,
-  generatedAt: "2026-11-23T00:00:00.000Z",
+  generatedAt: "2026-12-08T12:49:28Z",
   source: {
-    provider: "scholar",
+    provider: "combined",
     authorId: "p-Rt0KUAAAAJ",
+    s2AuthorId: "2345895060",
     profileUrl: SCHOLAR_PROFILE_URL,
-    fetchedAt: "2026-11-23T00:00:00.000Z",
+    fetchedAt: "2026-12-08T12:49:28Z",
   },
   metrics: {
-    citations: 245,
-    hIndex: 6,
+    citations: 268,
+    gsCitations: 267,
+    s2Citations: 226,
+    hIndex: 7,
     i10Index: 6,
     paperCount: 10,
   },
   period: {
-    mode: "manual",
-    startedAt: "2026-11-23T00:00:00.000Z",
+    mode: "combined",
+    startedAt: null,
     citationDelta: 0,
   },
   papers: [
     {
       id: "p-Rt0KUAAAAJ:2osOgNQ5qMEC",
       title: "OmniVideoBench: Towards Audio-Visual Understanding Evaluation for Omni MLLMs",
-      citations: 78,
+      citations: 87,
+      gsCitations: 87,
+      s2Citations: 74,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=14608674073757441090,17812424618293257815,2738140945755848585",
+      s2Url: "https://www.semanticscholar.org/paper/b74307e11deeda40470b20685bb9808379e18cb2",
     },
     {
       id: "p-Rt0KUAAAAJ:u5HHmVD_uO8C",
       title: "SafeDialBench: A Fine-Grained Safety Evaluation Benchmark for Large Language Models in Multi-Turn Dialogues with Diverse Jailbreak Attacks",
-      citations: 51,
+      citations: 52,
+      gsCitations: 52,
+      s2Citations: 35,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=956542987779571029,11174377281617190894",
+      s2Url: "https://www.semanticscholar.org/paper/aa52e7a225c53f40e28a84626a369e25b3bc37a3",
     },
     {
       id: "p-Rt0KUAAAAJ:Y0pCki6q_DkC",
       title: "The Latent Space: Foundation, Evolution, Mechanism, Ability, and Outlook",
-      citations: 47,
+      citations: 49,
+      gsCitations: 48,
+      s2Citations: 49,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=5981428289540025412,756074371881393365,11551412551554389963",
+      s2Url: "https://www.semanticscholar.org/paper/ac3f8973d4e7fba2f7c071b220f3b67b25c96d9a",
     },
     {
       id: "p-Rt0KUAAAAJ:zYLM7Y9cAGgC",
       title: "T2AV-Compass: Towards Unified Evaluation for Text-to-Audio-Video Generation",
-      citations: 28,
+      citations: 31,
+      gsCitations: 31,
+      s2Citations: 29,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=13949479954395574661",
+      s2Url: "https://www.semanticscholar.org/paper/e2d3e10c56d185113ff4376b8b923cf92cccb1b7",
     },
     {
       id: "p-Rt0KUAAAAJ:W7OEmFMy1HYC",
       title: "Frontier-Eng: Benchmarking Self-Evolving Agents on Real-World Engineering Tasks with Generative Optimization",
-      citations: 19,
+      citations: 21,
+      gsCitations: 21,
+      s2Citations: 19,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=1765953663516271874",
+      s2Url: "https://www.semanticscholar.org/paper/79751c9c6ec72a5d6cef9f47178646f22d068e4a",
     },
     {
       id: "p-Rt0KUAAAAJ:_FxGoFyzp5QC",
       title: "RoboRouter: Training-Free Policy Routing for Robotic Manipulation",
-      citations: 11,
+      citations: 14,
+      gsCitations: 14,
+      s2Citations: 9,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8308896708102648776",
+      s2Url: "https://www.semanticscholar.org/paper/cc98561fddf03e2713332a39c83894cc7d2cd7e5",
     },
     {
       id: "p-Rt0KUAAAAJ:roLk4NBRz8UC",
       title: "AVSCap: Orchestrating Audio-Visual Synergy for Omni-modal Video Captioning",
-      citations: 5,
+      citations: 7,
+      gsCitations: 7,
+      s2Citations: 6,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=17713668957479554074",
+      s2Url: "https://www.semanticscholar.org/paper/9114866a88038273e9c83240736fea8550f5ec92",
     },
     {
       id: "p-Rt0KUAAAAJ:YsMSGLbcyi4C",
       title: "OmniHalluc-L: Counterfactual Benchmarking and Modality-Perturbation Reliability Calibration for Long-Form Omni Hallucination",
-      citations: 5,
+      citations: 6,
+      gsCitations: 6,
+      s2Citations: 4,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=2950978931883678230",
+      s2Url: "https://www.semanticscholar.org/paper/e290a53f70d7bd71e59450096bc752db6a92c9b8",
     },
     {
       id: "p-Rt0KUAAAAJ:UebtZRa9Y70C",
       title: "Stabilizing Language Models under Continual Learning via Condition-Anchored Distillation",
       citations: 1,
+      gsCitations: 1,
+      s2Citations: 1,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=12965736311673186828",
+      s2Url: "https://www.semanticscholar.org/paper/7fb05ad81763ec73ed6c159ca07de76145146164",
     },
     {
       id: "p-Rt0KUAAAAJ:hqOjcs7Dif8C",
       title: "From Prediction to Control: A Survey of Closed-Loop World Models for Robot Learning",
       citations: 0,
+      gsCitations: 0,
+      s2Citations: null,
       delta: 0,
       url: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p-Rt0KUAAAAJ&pagesize=100&citation_for_view=p-Rt0KUAAAAJ:hqOjcs7Dif8C",
     },
   ],
-  trend: [{ at: "2026-11-23T00:00:00.000Z", citations: 245 }],
+  trend: [{ at: "2026-12-08T12:49:28Z", citations: 268 }],
 };
 
 export function normalizeCitationTitle(raw: string): string {
@@ -170,8 +210,13 @@ export function parseCiteBeatSnapshot(raw: unknown): CiteBeatSnapshot | null {
       id: String(item.id ?? ""),
       title: String(item.title ?? ""),
       citations: typeof item.citations === "number" && item.citations >= 0 ? Math.floor(item.citations) : 0,
+      gsCitations:
+        typeof item.gsCitations === "number" && item.gsCitations >= 0 ? Math.floor(item.gsCitations) : null,
+      s2Citations:
+        typeof item.s2Citations === "number" && item.s2Citations >= 0 ? Math.floor(item.s2Citations) : null,
       delta: typeof item.delta === "number" ? Math.floor(item.delta) : null,
       url: typeof item.url === "string" && item.url.startsWith("https://") ? item.url : SCHOLAR_PROFILE_URL,
+      ...(typeof item.s2Url === "string" && item.s2Url.startsWith("https://") ? { s2Url: item.s2Url } : {}),
     }));
 
   const trendRaw = Array.isArray(obj.trend) ? obj.trend : [];
@@ -190,6 +235,7 @@ export function parseCiteBeatSnapshot(raw: unknown): CiteBeatSnapshot | null {
     source: {
       provider: String(source?.provider ?? "scholar"),
       authorId: String(source?.authorId ?? "p-Rt0KUAAAAJ"),
+      ...(typeof source?.s2AuthorId === "string" && source.s2AuthorId ? { s2AuthorId: source.s2AuthorId } : {}),
       profileUrl:
         typeof source?.profileUrl === "string" && source.profileUrl.startsWith("https://")
           ? source.profileUrl
@@ -198,6 +244,14 @@ export function parseCiteBeatSnapshot(raw: unknown): CiteBeatSnapshot | null {
     },
     metrics: {
       citations: Math.floor(metrics.citations),
+      gsCitations:
+        typeof metrics.gsCitations === "number" && metrics.gsCitations >= 0
+          ? Math.floor(metrics.gsCitations)
+          : null,
+      s2Citations:
+        typeof metrics.s2Citations === "number" && metrics.s2Citations >= 0
+          ? Math.floor(metrics.s2Citations)
+          : null,
       hIndex: typeof metrics.hIndex === "number" ? Math.floor(metrics.hIndex) : null,
       i10Index: typeof metrics.i10Index === "number" ? Math.floor(metrics.i10Index) : null,
       paperCount: typeof metrics.paperCount === "number" ? Math.floor(metrics.paperCount) : papers.length,
@@ -242,7 +296,23 @@ export function findPaperCitation(
 
 export function formatSnapshotDate(snapshot: CiteBeatSnapshot): string {
   const iso = snapshot.source.fetchedAt || snapshot.generatedAt || "";
-  return iso.length >= 10 ? iso.slice(0, 10) : "2026-11-23";
+  return iso.length >= 10 ? iso.slice(0, 10) : "2026-12-08";
+}
+
+export function formatSourceBreakdown(snapshot: CiteBeatSnapshot): string {
+  const { gsCitations, s2Citations } = snapshot.metrics;
+  if (typeof gsCitations === "number" && typeof s2Citations === "number") {
+    return `GS ${gsCitations} · S2 ${s2Citations}`;
+  }
+  return snapshot.source.provider === "combined" ? "Google Scholar + Semantic Scholar" : "Google Scholar";
+}
+
+export function formatPaperSourceTooltip(paper: CiteBeatPaper): string {
+  const gs = typeof paper.gsCitations === "number" ? paper.gsCitations : paper.citations;
+  if (typeof paper.s2Citations === "number") {
+    return `Google Scholar: ${gs} · Semantic Scholar: ${paper.s2Citations} (fused max)`;
+  }
+  return `Google Scholar: ${gs}`;
 }
 
 let sharedFetchPromise: Promise<CiteBeatSnapshot | null> | null = null;

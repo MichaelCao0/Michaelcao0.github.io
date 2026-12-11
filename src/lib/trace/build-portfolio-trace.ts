@@ -151,6 +151,9 @@ function pyQuote(text: string, maxLen = 78): string {
 }
 
 function paperNote(pub: Publication): string {
+  if (pub.id === "lvsg-bench") {
+    return "2nd author · grounded long-form video-to-script generation benchmark with scene and event diagnostics.";
+  }
   if (pub.id === "t2av-compass") {
     return "Co-first author · unified benchmark for text-to-audio-video instruction following, realism, and cross-modal sync.";
   }
@@ -197,6 +200,10 @@ export function buildPortfolioTrace(input: {
   } = input;
 
   const accepted = publications.filter((p) => p.status === "accepted");
+  const workshopOnly = accepted.filter(
+    (p) => p.meta.toLowerCase().includes("workshop") && !/(icml|neurips|iclr|emnlp)/i.test(p.meta),
+  );
+  const conferenceCount = accepted.length - workshopOnly.length;
   const preprints = publications.filter((p) => p.status === "preprint");
   const topicCounts = publications.reduce<Record<string, number>>((acc, p) => {
     acc[p.topic] = (acc[p.topic] ?? 0) + 1;
@@ -306,7 +313,7 @@ export function buildPortfolioTrace(input: {
     },
   );
   const aboutMetricsLine = addLine(
-    `    metric(works=${publications.length}, accepted=${accepted.length}, venues=5, highlight='CVPR 2026 Oral')`,
+    `    metric(works=${publications.length}, conf=${conferenceCount}, workshops=2, venues=4)`,
     {
       sectionId: "about",
       render: {
@@ -315,17 +322,17 @@ export function buildPortfolioTrace(input: {
           {
             value: String(publications.length),
             label: "Selected Works",
-            detail: `${accepted.length} peer-reviewed · ${preprints.length} preprints`,
+            detail: `${conferenceCount} conf · ${workshopOnly.length} wksp · ${preprints.length} preprints`,
           },
           {
-            value: "5",
+            value: "4",
             label: "Major Venues",
-            detail: "ICML · NeurIPS · ICLR · EMNLP · CVPR",
+            detail: "ICML · NeurIPS · ICLR · EMNLP",
           },
           {
-            value: "Oral",
-            label: "Oral Highlight",
-            detail: "T2AV-Compass · CVPR 2026 VGBE",
+            value: "2",
+            label: "Workshops",
+            detail: "CVPR VGBE Oral · AACL ARRSI",
           },
         ],
       },
@@ -451,7 +458,7 @@ export function buildPortfolioTrace(input: {
   // ── Section 5: def selected_publications() -> list[Paper] ──
   addLine("@trace.section('05 · Publications')", { sectionId: "publications" });
   const pubsDefLine = addLine("def selected_publications() -> list[Paper]:", {
-    note: "10 selected works — 6 peer-reviewed across ICML, NeurIPS, ICLR, EMNLP, CVPR + 4 preprints/surveys.",
+    note: `${publications.length} selected works — ${conferenceCount} main conference + ${workshopOnly.length} workshop + ${preprints.length} preprints/surveys.`,
     sectionId: "publications",
     fnSignature: "selected_publications()",
   });
@@ -471,15 +478,15 @@ export function buildPortfolioTrace(input: {
 
   const pubLineEntries: Array<{ lineNumber: number; pub: Publication }> = [];
 
-  const acceptedSubLine = addLine(`    text("### Accepted Conference Papers (${accepted.length})")`, {
+  const acceptedSubLine = addLine(`    text("### Accepted Conference & Workshop Papers (${accepted.length})")`, {
     sectionId: "publications",
-    render: { kind: "heading", level: 3, title: `Accepted Conference Papers (${accepted.length})` },
+    render: { kind: "heading", level: 3, title: `Accepted Conference & Workshop Papers (${accepted.length})` },
   });
   accepted.forEach((pub) => {
     const flags = [
-      `venue=${pyQuote(pub.meta, 34)}`,
+      `venue=${pyQuote(pub.meta, 38)}`,
       `topic=${pyQuote(pub.topic)}`,
-      pub.featured ? "oral=True" : null,
+      pub.featured ? "workshop_oral=True" : null,
     ]
       .filter(Boolean)
       .join(", ");
@@ -642,16 +649,17 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "about()"],
     sectionId: "about",
     sectionLabel: "about()",
-    stdout: `Summary metrics: ${publications.length} works (${accepted.length} accepted), 5 flagship venues.`,
+    stdout: `Summary metrics: ${publications.length} works (${conferenceCount} conf, ${workshopOnly.length} wksp), 4 major venues.`,
     env: [
       {
         name: "metrics",
         typeTag: "dict",
         value: {
           selected_works: publications.length,
-          peer_reviewed: accepted.length,
+          conference_papers: conferenceCount,
+          workshops: ["CVPR 2026 VGBE Oral", "AACL-IJCNLP 2026 ARRSI"],
           preprints: preprints.length,
-          venues: ["ICML", "NeurIPS", "ICLR", "EMNLP", "CVPR Oral"],
+          major_venues: ["ICML", "NeurIPS", "ICLR", "EMNLP"],
         },
       },
     ],

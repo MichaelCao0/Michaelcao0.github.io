@@ -146,6 +146,10 @@ function LinkIcon({ name }: { name: IconName }) {
 export default function Home() {
   const publications = getPublications();
   const acceptedPapers = publications.filter((item) => item.status === "accepted");
+  const workshopOnlyPapers = acceptedPapers.filter(
+    (item) => item.meta.toLowerCase().includes("workshop") && !/(icml|neurips|iclr|emnlp)/i.test(item.meta),
+  );
+  const conferencePapersCount = acceptedPapers.length - workshopOnlyPapers.length;
   const emailItem = profileLinks.find((item) => item.href?.startsWith("mailto:"));
   const emailAddress = emailItem?.href?.replace(/^mailto:/, "") ?? "";
   const topicCounts = publications.reduce<Record<string, number>>((acc, item) => {
@@ -267,17 +271,17 @@ export default function Home() {
                   {
                     value: String(publications.length),
                     label: "Selected Works",
-                    detail: `${acceptedPapers.length} peer-reviewed · ${publications.length - acceptedPapers.length} preprints`,
+                    detail: `${conferencePapersCount} conf · ${workshopOnlyPapers.length} wksp · ${publications.length - acceptedPapers.length} preprints`,
                   },
                   {
-                    value: "5",
+                    value: "4",
                     label: "Major Venues",
-                    detail: "ICML · NeurIPS · ICLR · EMNLP · CVPR",
+                    detail: "ICML · NeurIPS · ICLR · EMNLP",
                   },
                   {
-                    value: "Oral",
-                    label: "Oral Highlight",
-                    detail: "T2AV-Compass · CVPR 2026 VGBE",
+                    value: "2",
+                    label: "Workshops",
+                    detail: "CVPR VGBE Oral · AACL ARRSI",
                   },
                 ]}
               />

@@ -1,6 +1,11 @@
 "use client";
 
-import { formatSnapshotDate, SCHOLAR_PROFILE_URL, useLiveCitations } from "@/lib/citations";
+import {
+  formatSnapshotDate,
+  formatSourceBreakdown,
+  SCHOLAR_PROFILE_URL,
+  useLiveCitations,
+} from "@/lib/citations";
 
 type StaticMetric = {
   value: string;
@@ -13,6 +18,7 @@ export function LiveMetricStrip({ staticMetrics }: { staticMetrics: StaticMetric
   const { citations, hIndex, i10Index } = snapshot.metrics;
   const delta = snapshot.period.citationDelta;
   const updated = formatSnapshotDate(snapshot);
+  const sourceSummary = formatSourceBreakdown(snapshot);
 
   const indexParts = [
     hIndex !== null ? `h-index ${hIndex}` : null,
@@ -28,7 +34,7 @@ export function LiveMetricStrip({ staticMetrics }: { staticMetrics: StaticMetric
         target="_blank"
         rel="noreferrer"
         className="metric-card metric-card-live"
-        title={`Google Scholar citations synced via CiteBeat (${updated}${isLive ? " · live" : ""})`}
+        title={`Citations fused from Google Scholar + Semantic Scholar (${sourceSummary} · ${updated}${isLive ? " · live" : ""})`}
       >
         <div className="metric-value-row">
           <strong className="metric-value">{citations}</strong>

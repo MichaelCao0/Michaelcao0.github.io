@@ -418,7 +418,10 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
   const [showEnv, setShowEnv] = useState(true);
   const [showNotes, setShowNotes] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [foldedDefs, setFoldedDefs] = useState<Set<number>>(() => new Set());
+  const [foldedDefs, setFoldedDefs] = useState<Set<number>>(
+    // Start with main() collapsed so identity (about) is visible on the first screen; stepping auto-unfolds it
+    () => new Set(trace.lines.filter((l) => l.fnSignature === "main()").map((l) => l.lineNumber)),
+  );
   const [peekedLines, setPeekedLines] = useState<Set<number>>(() => new Set());
   const [hydratedUrl, setHydratedUrl] = useState(false);
   const [copiedBibId, setCopiedBibId] = useState<string | null>(null);
@@ -768,8 +771,8 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
       <header className="trace-header">
         <div className="trace-header-inner">
           <div className="trace-header-left">
-            <Link href="/" className="trace-back-classic" title="Return to Classic Academic Homepage">
-              ← Classic
+            <Link href="/classic" className="trace-back-classic" title="Switch to the classic academic homepage layout">
+              Classic View <span aria-hidden="true">↗</span>
             </Link>
             <div className="trace-file-tab">
               <span className="trace-py-badge" aria-hidden="true">
@@ -898,7 +901,8 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
               className={`trace-sec-pill ${activeStep.sectionId === sec.id ? "is-active" : ""}`}
               onClick={() => jumpToStep(sec.stepIndex, true)}
             >
-              <span className="trace-sec-def">def</span> {sec.fnName}
+              <span className="trace-sec-def">def</span> {sec.fnName.replace("()", "")}
+              <span className="trace-sec-paren">()</span>
             </button>
           ))}
         </div>

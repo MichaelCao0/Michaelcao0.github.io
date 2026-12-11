@@ -1032,7 +1032,7 @@ export function SteveWorldLab() {
                 className={`world-view-btn ${viewMode === m ? "is-active" : ""}`}
                 onClick={() => handleViewModeChange(m)}
               >
-                {m === "solid" ? "Solid" : m === "exploded" ? "Exploded" : "X-Ray z_t"}
+                {m === "solid" ? "Solid" : m === "exploded" ? "Exploded" : "X-Ray zₜ"}
               </button>
             ))}
           </div>
@@ -1225,7 +1225,7 @@ export function SteveWorldLab() {
               <strong className="world-tel-val">{telemetry.y.toFixed(2)}m</strong>
             </div>
             <div className="world-tel-cell">
-              <span className="world-tel-lbl">Vel v_y</span>
+              <span className="world-tel-lbl">Vel v<sub>y</sub></span>
               <strong className="world-tel-val">{telemetry.vy.toFixed(1)}</strong>
             </div>
             <div className="world-tel-cell">

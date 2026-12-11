@@ -50,7 +50,7 @@ export function NailongAvatar() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [mode, setMode] = useState<NailongMode>("idle");
-  const [wireframe, setWireframe] = useState(false);
+  const [wireframe] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
 
@@ -58,8 +58,8 @@ export function NailongAvatar() {
   const wireframeRef = useRef(false);
   const pointerRef = useRef({ x: 0, y: 0 });
   const orbitRef = useRef({
-    yaw: -0.14,
-    pitch: 0.04,
+    yaw: -0.36,
+    pitch: -0.03,
     userDragged: false,
     dragging: false,
     lastX: 0,
@@ -68,6 +68,10 @@ export function NailongAvatar() {
 
   useEffect(() => {
     modeRef.current = mode;
+    // Boing is a one-shot hop: settle back to idle after ~1.6s
+    if (mode !== "wave") return;
+    const timer = window.setTimeout(() => setMode("idle"), 1600);
+    return () => window.clearTimeout(timer);
   }, [mode]);
 
   useEffect(() => {
@@ -221,8 +225,6 @@ export function NailongAvatar() {
     // Runtime GLB animation + layer references
     let mixer: THREE.AnimationMixer | null = null;
     let idleAction: THREE.AnimationAction | null = null;
-    let duangAction: THREE.AnimationAction | null = null;
-    let activeClip: "idle" | "duang" = "idle";
     let bodyLayer: ExplodableLayer | null = null;
     const layers: ExplodableLayer[] = [];
 
@@ -313,19 +315,9 @@ export function NailongAvatar() {
           mixer = new THREE.AnimationMixer(modelRoot);
           const idleClip =
             gltf.animations.find((c) => c.name === "Idle") ?? gltf.animations[0];
-          const actionClip =
-            gltf.animations.find((c) => c.name === "Run") ??
-            gltf.animations.find((c) => c.name === "Attack") ??
-            gltf.animations[0];
-
           idleAction = mixer.clipAction(idleClip);
           idleAction.setLoop(THREE.LoopRepeat, Infinity);
           idleAction.play();
-
-          duangAction = mixer.clipAction(actionClip);
-          duangAction.setLoop(THREE.LoopRepeat, Infinity);
-          duangAction.timeScale = 1.15;
-          activeClip = "idle";
         }
 
         setModelLoaded(true);
@@ -393,19 +385,7 @@ export function NailongAvatar() {
       const elapsed = simClock;
       const currentMode = modeRef.current;
 
-      // Crossfade native skeletal clips between Idle and Duang (Run)
-      const wantClip = currentMode === "wave" ? "duang" : "idle";
-      if (mixer && idleAction && duangAction && wantClip !== activeClip) {
-        const from = activeClip === "idle" ? idleAction : duangAction;
-        const to = wantClip === "idle" ? idleAction : duangAction;
-        to.reset().setEffectiveTimeScale(wantClip === "duang" ? 1.2 : 1.0).setEffectiveWeight(1).play();
-        if (wantClip === "duang") {
-          // Jump straight into an expressive mid-stride frame so Duang is immediately visible
-          to.time = 0.16;
-        }
-        from.crossFadeTo(to, 0.18, false);
-        activeClip = wantClip;
-      }
+      // The rigged "Run" clip detaches the right arm, so the hop is a pure squash-and-stretch layered on Idle
       if (mixer) {
         mixer.update(dt);
       }
@@ -419,25 +399,26 @@ export function NailongAvatar() {
       const targetDuang = currentMode === "wave" ? 1 : 0;
       duangBlend += (targetDuang - duangBlend) * Math.min(1, dt * 9.0);
 
-      // Clean top clearance below the badge in Idle + smooth dolly-out in Explode
-      camera.position.set(0, 0.14 + explodeProgress * 0.08, 4.28 + explodeProgress * 0.92);
-      camera.lookAt(0, 0.11 + explodeProgress * 0.02, 0);
+      // Friendlier, slightly elevated 3/4 framing
+      camera.position.set(0, 0.3 + explodeProgress * 0.08, 4.0 + explodeProgress * 0.92);
+      camera.lookAt(0, 0.08 + explodeProgress * 0.02, 0);
 
-      // Gentle gaze tilt + automatic 3/4 CAD showcase turn when exploding (unless user dragged)
+      // No cursor-follow: the whole body used to swivel to stare at the pointer, which felt uncanny.
       const autoCadYaw = orbitRef.current.userDragged ? 0 : -0.44 * explodeProgress;
-      const gazeYaw = pointerRef.current.x * 0.22;
-      const gazePitch = pointerRef.current.y * 0.12;
       const duangWiggle = duangBlend * Math.sin(duangClock * 8.4 + 0.7) * 0.11;
-      orbitRoot.rotation.y = orbitRef.current.yaw + autoCadYaw + gazeYaw + duangWiggle * 1.4;
-      orbitRoot.rotation.x = orbitRef.current.pitch + gazePitch;
+      orbitRoot.rotation.y = orbitRef.current.yaw + autoCadYaw + duangWiggle * 1.4;
+      orbitRoot.rotation.x = orbitRef.current.pitch;
       orbitRoot.rotation.z = duangWiggle;
 
-      // Elastic Duang squash-and-stretch bounce layered smoothly over skeletal animation
+      // Soft idle breathing so it never looks like a frozen statue
+      const breath = Math.sin(elapsed * 1.9) * (1 - duangBlend);
+
+      // Elastic squash-and-stretch bounce
       const bounceWave = Math.sin(duangClock * 9.2 + 0.9);
-      const squashY = 1 + duangBlend * bounceWave * 0.1;
-      const squashXZ = 1 - duangBlend * bounceWave * 0.065;
+      const squashY = 1 + duangBlend * bounceWave * 0.1 + breath * 0.03;
+      const squashXZ = 1 - duangBlend * bounceWave * 0.065 - breath * 0.016;
       orbitRoot.scale.set(squashXZ, squashY, squashXZ);
-      orbitRoot.position.y = duangBlend * (0.04 + Math.max(0, bounceWave) * 0.09);
+      orbitRoot.position.y = duangBlend * (0.04 + Math.max(0, bounceWave) * 0.09) + breath * 0.025;
 
       // Apply Explode layer offsets + wireframe + translucent body shell
       const wf = wireframeRef.current;
@@ -538,7 +519,7 @@ export function NailongAvatar() {
       <div
         ref={containerRef}
         className="nailong-canvas-frame"
-        title="3D Naiwa GLB (OStonefishO/NaiwaSurvival) · drag to orbit"
+        title="Naiwa · drag to rotate"
       >
         {webglFailed ? (
           <div className="webgl-fallback">
@@ -562,13 +543,7 @@ export function NailongAvatar() {
         )}
 
         <span className="nailong-top-badge" aria-hidden="true">
-          {!modelLoaded
-            ? "Loading 3D…"
-            : mode === "explode"
-              ? "7 layers · exploded"
-              : mode === "wave"
-                ? "Duang! · rigged"
-                : "Naiwa · 3D GLB"}
+          {!modelLoaded ? "Loading…" : mode === "wave" ? "Boing!" : "Naiwa"}
         </span>
       </div>
 
@@ -579,23 +554,7 @@ export function NailongAvatar() {
           aria-pressed={mode === "wave"}
           onClick={() => setMode((prev) => (prev === "wave" ? "idle" : "wave"))}
         >
-          Duang
-        </button>
-        <button
-          type="button"
-          className={`nailong-pill ${mode === "explode" ? "is-active" : ""}`}
-          aria-pressed={mode === "explode"}
-          onClick={() => setMode((prev) => (prev === "explode" ? "idle" : "explode"))}
-        >
-          Explode
-        </button>
-        <button
-          type="button"
-          className={`nailong-pill ${wireframe ? "is-active" : ""}`}
-          aria-pressed={wireframe}
-          onClick={() => setWireframe((prev) => !prev)}
-        >
-          Wire
+          Boing
         </button>
       </div>
     </div>

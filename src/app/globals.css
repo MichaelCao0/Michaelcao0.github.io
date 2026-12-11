@@ -3120,6 +3120,7 @@ input:focus-visible {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
     border-bottom: 1px solid var(--line);
     padding: 0.38rem 0.65rem;
     font-family: var(--font-mono);
@@ -3128,7 +3129,16 @@ input:focus-visible {
     color: var(--ink-soft);
   }
 
+  .world-code-header > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .world-code-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
     border-radius: 999px;
     background: var(--accent-soft);
     padding: 0.08rem 0.42rem;

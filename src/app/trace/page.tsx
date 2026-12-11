@@ -1,18 +1,6 @@
 import type { Metadata } from "next";
 
-import "@/app/trace.css";
-import { TraceViewer } from "@/components/trace-viewer";
-import {
-  experienceGroups,
-  getPublications,
-  interests,
-  intro,
-  news,
-  preface,
-  profile,
-  profileLinks,
-} from "@/data/site";
-import { buildPortfolioTrace } from "@/lib/trace/build-portfolio-trace";
+import { PortfolioTracePage } from "@/components/portfolio-trace-page";
 
 export const metadata: Metadata = {
   title: "zhe_cao.py · Executable Portfolio Trace (CS336 Style)",
@@ -21,17 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function TracePage() {
-  const publications = getPublications();
-  const trace = buildPortfolioTrace({
-    profile,
-    preface,
-    intro,
-    profileLinks,
-    interests,
-    news,
-    publications,
-    experienceGroups,
-  });
-
-  return <TraceViewer trace={trace} />;
+  return <PortfolioTracePage />;
 }

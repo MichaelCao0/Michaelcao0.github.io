@@ -120,22 +120,24 @@
 .trace-back-classic {
   display: inline-flex;
   align-items: center;
+  gap: 0.28rem;
   height: 1.78rem;
-  padding: 0 0.6rem;
+  padding: 0 0.66rem;
   border-radius: 6px;
-  border: 1px solid var(--tr-border-strong);
-  background: var(--tr-surface);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
   font-size: 0.73rem;
-  font-weight: 600;
-  color: var(--tr-ink);
+  font-weight: 700;
+  color: var(--accent);
   text-decoration: none;
   white-space: nowrap;
-  transition: border-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .trace-back-classic:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
 }
 
 .trace-file-tab {
@@ -995,6 +997,16 @@
   border-color: var(--accent);
 }
 
+/* Dark theme: soften glaring white figure plates */
+:root[data-theme="dark"] .trace-paper-thumb:not(.is-text-thumb) {
+  background: #e9ede9;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="dark"] .trace-paper-thumb:not(.is-text-thumb) img {
+  filter: brightness(0.93) contrast(1.03);
+}
+
 .trace-paper-thumb img {
   width: 100%;
   height: 100%;
@@ -1573,18 +1585,34 @@
   .trace-env-column {
     position: static;
     max-height: none;
-    order: -1;
+    order: 1;
   }
 }
 
 @media (max-width: 720px) {
+  /* Mobile: keep stepping + Run, tuck secondary toggles away so the sticky header stays slim */
+  .trace-toolbar > .trace-btn-group:not(.trace-step-group) {
+    display: none;
+  }
+
   .trace-header-inner {
-    padding: 0.45rem 0.7rem 0.34rem;
-    gap: 0.36rem;
+    padding: 0.4rem 0.7rem 0.3rem;
+    gap: 0.32rem;
+  }
+
+  .trace-sec-def {
+    display: none;
   }
 
   .trace-section-strip {
     padding: 0 0.7rem 0.35rem;
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent 100%);
+  }
+
+  .trace-sec-pill {
+    scroll-snap-align: start;
   }
 
   .trace-layout {

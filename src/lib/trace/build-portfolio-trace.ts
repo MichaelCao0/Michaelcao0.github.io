@@ -379,13 +379,13 @@ export function buildPortfolioTrace(input: {
     },
   );
   const naiwaWidgetLine = addLine(
-    "    widget(NaiwaAvatar, asset='/models/naifrog.glb', modes=['Duang', 'Explode', 'Wire'])",
+    "    widget(NaiwaAvatar, asset='/models/naifrog.glb', modes=['Boing'])",
     {
       sectionId: "pillars",
       note: "420 KB Three.js SkinnedMesh GLB with 7-layer zero-tear CAD explode and native skeletal animations.",
       render: {
         kind: "widget-naiwa",
-        caption: "Live Three.js GLB · drag to orbit · click Duang / Explode / Wire",
+        caption: "Live Three.js GLB · drag to rotate · click Boing",
       },
     },
   );
@@ -448,7 +448,7 @@ export function buildPortfolioTrace(input: {
     "    widget(WorldModelLab, skins=['奶蛙', '咧嘴奶蛙', '奶龙', 'Steve'], views=['solid', 'exploded', 'xray'])",
     {
       sectionId: "lab",
-      note: "Switch skins, drag Teardown Explode, or toggle X-Ray z_t directly inside the trace buffer.",
+      note: "Switch skins, drag Teardown Explode, or toggle X-Ray zₜ directly inside the trace buffer.",
       render: {
         kind: "widget-world-lab",
         caption: "Interactive 3D simulator · drag to orbit · switch skins & actions",
@@ -588,7 +588,7 @@ export function buildPortfolioTrace(input: {
     stack: ["main()"],
     sectionId: "main",
     sectionLabel: "main()",
-    stdout: "Initialized executable trace: 6 sections, 10 publications, 2 WebGL modules.",
+    stdout: `Initialized executable trace: 6 sections, ${publications.length} publications, 2 WebGL modules.`,
     env: [
       { name: "__file__", typeTag: "str", value: "zhe_cao.py" },
       {
@@ -893,7 +893,7 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "selected_publications()"],
     sectionId: "publications",
     sectionLabel: "selected_publications()",
-    stdout: "Collecting 10 publications...",
+    stdout: `Collecting ${publications.length} publications...`,
     env: [
       { name: "accepted_count", typeTag: "int", value: accepted.length },
       { name: "preprint_count", typeTag: "int", value: preprints.length },

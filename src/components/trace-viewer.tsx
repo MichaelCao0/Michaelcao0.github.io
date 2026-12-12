@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { NailongAvatar } from "@/components/nailong-avatar";
+import { NaiwaSticker } from "@/components/naiwa-sticker";
 import { SteveWorldLab } from "@/components/steve-world-lab";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { Publication } from "@/data/site";
@@ -181,6 +181,9 @@ function RenderedTraceBlock({
     case "hero":
       return (
         <div className="trace-hero-block">
+          <div className="trace-hero-avatar">
+            <NaiwaSticker />
+          </div>
           <div className="trace-hero-head">
             <span className="trace-hero-eyebrow">{block.eyebrow}</span>
             <span className="trace-hero-dot" aria-hidden="true">
@@ -275,13 +278,10 @@ function RenderedTraceBlock({
 
     case "widget-naiwa":
       return (
-        <div className="trace-widget-naiwa">
-          <div className="trace-widget-naiwa-box">
-            <NailongAvatar />
-          </div>
+        <div className="trace-widget-naiwa is-info-only">
           <div className="trace-widget-naiwa-info">
-            <span className="trace-widget-tag">WebGL SkinnedMesh · 420 KB</span>
-            <p className="trace-widget-title">Interactive 3D Naiwa (naifrog.glb)</p>
+            <span className="trace-widget-tag">2D sticker · MIT</span>
+            <p className="trace-widget-title">Naiwa 奶蛙 — the mascot next to my name</p>
             <p className="trace-widget-caption">{block.caption}</p>
           </div>
         </div>

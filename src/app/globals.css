@@ -2629,6 +2629,82 @@ input:focus-visible {
     cursor: grabbing;
   }
 
+  /* ── 2D Naiwa sticker avatar ── */
+  .naiwa-sticker-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 62%, color-mix(in srgb, var(--accent-soft) 85%, transparent), transparent 72%),
+      var(--panel-muted);
+  }
+
+  .naiwa-sticker {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transform-origin: 50% 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .naiwa-sticker img {
+    display: block;
+    width: 148px;
+    height: 148px;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .naiwa-sticker:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 12px;
+  }
+
+  .naiwa-sticker.is-laughing {
+    animation: naiwa-hop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) 2;
+  }
+
+  .naiwa-sticker-shadow {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    width: 86px;
+    height: 10px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(20, 30, 24, 0.22), transparent 70%);
+  }
+
+  .naiwa-sticker-hint {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+  }
+
+  @keyframes naiwa-hop {
+    0% { transform: scale(1, 1) translateY(0); }
+    22% { transform: scale(1.1, 0.88) translateY(0); }
+    50% { transform: scale(0.94, 1.08) translateY(-14px); }
+    78% { transform: scale(1.06, 0.93) translateY(0); }
+    100% { transform: scale(1, 1) translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .naiwa-sticker.is-laughing {
+      animation: none;
+    }
+  }
+
   .nailong-top-badge {
     position: absolute;
     top: 0.45rem;

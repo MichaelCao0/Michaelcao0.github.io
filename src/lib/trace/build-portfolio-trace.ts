@@ -268,7 +268,7 @@ export function buildPortfolioTrace(input: {
   // ── Module Header & Imports (Idiomatic Python 3.12) ──
   addLine('"""zhe_cao.py — Executable Research Portfolio (Stanford CS336 edtrace format)."""');
   addLine("from edtrace import trace, text, paper, widget, metric, pillar, news_item, role, pr");
-  addLine("from portfolio import Profile, Paper, Portfolio, NaiwaAvatar, WorldModelLab");
+  addLine("from portfolio import Profile, Paper, Portfolio, NaiwaSticker, WorldModelLab");
   addLine("");
 
   // ── def main() -> Portfolio ──
@@ -379,13 +379,13 @@ export function buildPortfolioTrace(input: {
     },
   );
   const naiwaWidgetLine = addLine(
-    "    widget(NaiwaAvatar, asset='/models/naifrog.glb', modes=['Boing'])",
+    "    widget(NaiwaSticker, asset='/naiwa/idle.gif', modes=['laugh'])",
     {
       sectionId: "pillars",
-      note: "420 KB Three.js SkinnedMesh GLB with 7-layer zero-tear CAD explode and native skeletal animations.",
+      note: "2D Naiwa sticker (MIT community frames) docked in the hero beside the name.",
       render: {
         kind: "widget-naiwa",
-        caption: "Live Three.js GLB · drag to rotate · click Boing",
+        caption: "Community 2D desktop-pet frames (MIT) · tap the mascot to make it laugh",
       },
     },
   );
@@ -732,9 +732,9 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "research_pillars()"],
     sectionId: "pillars",
     sectionLabel: "research_pillars()",
-    stdout: "Mounted WebGL SkinnedMesh /models/naifrog.glb (420 KB, 7 PBR layers).",
+    stdout: "Mounted NaiwaSticker /naiwa/idle.gif (19-frame idle loop, MIT).",
     env: [
-      { name: "widget", typeTag: "WebGLScene", value: "NaiwaAvatar (naifrog.glb)" },
+      { name: "widget", typeTag: "WebGLScene", value: "NaiwaSticker (idle.gif)" },
       {
         name: "rig_spec",
         typeTag: "dict",

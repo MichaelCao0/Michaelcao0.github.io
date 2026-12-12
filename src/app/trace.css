@@ -903,6 +903,43 @@
   min-width: 0;
 }
 
+.trace-widget-naiwa.is-info-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Naiwa sticker docked beside the name in the hero (first screen) */
+.trace-hero-avatar {
+  float: right;
+  width: 196px;
+  margin: 0.2rem 0 0.6rem 1.4rem;
+}
+
+@media (max-width: 720px) {
+  .trace-hero-avatar {
+    width: 118px;
+    margin: 0.1rem 0 0.4rem 0.8rem;
+  }
+
+  .trace-hero-avatar .nailong-canvas-frame {
+    height: 118px;
+  }
+
+  .trace-hero-avatar .naiwa-sticker img {
+    width: 92px;
+    height: 92px;
+  }
+
+  .trace-hero-avatar .naiwa-sticker-shadow {
+    width: 56px;
+    bottom: 8px;
+  }
+
+  .trace-hero-avatar .naiwa-sticker-hint,
+  .trace-hero-avatar .nailong-top-badge {
+    display: none;
+  }
+}
+
 .trace-widget-naiwa-info {
   min-width: 0;
   display: flex;

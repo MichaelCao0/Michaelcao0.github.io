@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CopyEmailButton } from "@/components/copy-email-button";
 import { InterestGrid } from "@/components/interest-grid";
 import { LiveMetricStrip } from "@/components/live-metric-strip";
-import { NailongAvatar } from "@/components/nailong-avatar";
+import { NaiwaSticker } from "@/components/naiwa-sticker";
 import { PublicationsSection } from "@/components/publications-section";
 import { ResearchCopilot } from "@/components/research-copilot";
 import { SteveWorldLab } from "@/components/steve-world-lab";
@@ -209,7 +209,7 @@ export default function ClassicHome() {
         <div className="academic-layout">
           <aside className="sidebar-column">
             <div className="sidebar-card">
-              <NailongAvatar />
+              <NaiwaSticker />
               <div className="profile-block">
                 <span className="affiliation-pill">
                   <span className="affiliation-dot" aria-hidden="true" />

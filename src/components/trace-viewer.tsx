@@ -431,9 +431,20 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
   const lineRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const shouldScrollRef = useRef(false);
+  const celebratedRef = useRef(false);
 
   const totalSteps = trace.steps.length;
   const activeStep = trace.steps[Math.min(Math.max(0, stepIndex), totalSteps - 1)];
+
+  // Hidden Easter egg: celebrate with a brief Nai-Family bottom parade when stepping to the final return statement
+  useEffect(() => {
+    if (stepIndex === totalSteps - 1 && totalSteps > 1 && !celebratedRef.current) {
+      celebratedRef.current = true;
+      window.dispatchEvent(new CustomEvent("nai-family-parade", { detail: { trigger: "trace-complete" } }));
+    } else if (stepIndex < totalSteps - 1) {
+      celebratedRef.current = false;
+    }
+  }, [stepIndex, totalSteps]);
 
   // Enrich active debugger locals with real-time CiteBeat citations
   const liveEnv = useMemo(() => {

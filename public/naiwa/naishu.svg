@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none" role="img" aria-label="Naishu (奶鼠) sticker">
+  <!-- Soft drop shadow -->
+  <ellipse cx="90" cy="162" rx="46" ry="9" fill="#18221D" fill-opacity="0.16" />
+
+  <!-- Curly little tail -->
+  <path
+    d="M132 134 C154 134, 162 114, 150 100 C142 91, 134 99, 141 107"
+    stroke="#F1A7A7"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    fill="none"
+  />
+  <path
+    d="M132 134 C154 134, 162 114, 150 100 C142 91, 134 99, 141 107"
+    stroke="#6A4D2A"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-opacity="0.35"
+    fill="none"
+  />
+
+  <!-- Big round mouse ears -->
+  <circle cx="48" cy="46" r="24" fill="#F8D060" stroke="#7A5A22" stroke-width="3.2" />
+  <circle cx="48" cy="48" r="14" fill="#F9B8B8" />
+  <circle cx="132" cy="46" r="24" fill="#F8D060" stroke="#7A5A22" stroke-width="3.2" />
+  <circle cx="132" cy="48" r="14" fill="#F9B8B8" />
+
+  <!-- Little feet -->
+  <ellipse cx="67" cy="153" rx="14" ry="8" fill="#E3B341" stroke="#7A5A22" stroke-width="2.8" />
+  <ellipse cx="113" cy="153" rx="14" ry="8" fill="#E3B341" stroke="#7A5A22" stroke-width="2.8" />
+
+  <!-- Chubby pear/mouse body -->
+  <path
+    d="M90 38 C126 38, 144 68, 144 108 C144 140, 124 156, 90 156 C56 156, 36 140, 36 108 C36 68, 54 38, 90 38 Z"
+    fill="#F8D060"
+    stroke="#7A5A22"
+    stroke-width="3.4"
+  />
+
+  <!-- Warm cream belly -->
+  <ellipse cx="90" cy="123" rx="34" ry="26" fill="#FFF1B8" />
+
+  <!-- Little paws tucked near belly -->
+  <ellipse cx="56" cy="112" rx="11" ry="8" transform="rotate(-18 56 112)" fill="#F8D060" stroke="#7A5A22" stroke-width="2.8" />
+  <ellipse cx="124" cy="112" rx="11" ry="8" transform="rotate(18 124 112)" fill="#F8D060" stroke="#7A5A22" stroke-width="2.8" />
+
+  <!-- Iconic Nai-family green eyes -->
+  <circle cx="71" cy="76" r="12.5" fill="#77C968" stroke="#365D2D" stroke-width="2.4" />
+  <ellipse cx="72" cy="76" rx="5.2" ry="7.4" fill="#172118" />
+  <circle cx="69.5" cy="72" r="2.7" fill="#FFFFFF" />
+
+  <circle cx="109" cy="76" r="12.5" fill="#77C968" stroke="#365D2D" stroke-width="2.4" />
+  <ellipse cx="108" cy="76" rx="5.2" ry="7.4" fill="#172118" />
+  <circle cx="105.5" cy="72" r="2.7" fill="#FFFFFF" />
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="54" cy="91" rx="7.5" ry="4.5" fill="#F49A9A" fill-opacity="0.65" />
+  <ellipse cx="126" cy="91" rx="7.5" ry="4.5" fill="#F49A9A" fill-opacity="0.65" />
+
+  <!-- Whiskers -->
+  <path d="M46 86 L25 82 M46 92 L24 94" stroke="#7A5A22" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M134 86 L155 82 M134 92 L156 94" stroke="#7A5A22" stroke-width="2.2" stroke-linecap="round" />
+
+  <!-- Tiny pink mouse nose + cheeky w-smile + buck tooth -->
+  <ellipse cx="90" cy="87" rx="4.6" ry="3.4" fill="#E87B86" />
+  <path d="M81 94 Q85.5 99 90 94 Q94.5 99 99 94" stroke="#6A441B" stroke-width="2.6" stroke-linecap="round" fill="none" />
+  <rect x="87.2" y="95.4" width="5.6" height="5.2" rx="1.6" fill="#FFFFFF" stroke="#6A441B" stroke-width="1.6" />
+</svg>

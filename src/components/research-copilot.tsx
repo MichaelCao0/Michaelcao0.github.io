@@ -122,6 +122,14 @@ export function ResearchCopilot({
       selectPreset("overview", false);
       return;
     }
+    if (/奶家人|奶蛙|奶鼠|奶蛋|naiwa|naidan|naishu/i.test(trimmed)) {
+      const highlight = /奶蛋|naidan/i.test(trimmed)
+        ? "naidan"
+        : /奶鼠|naishu/i.test(trimmed)
+          ? "naishu"
+          : "naiwa";
+      window.dispatchEvent(new CustomEvent("nai-family-codex", { detail: { highlight } }));
+    }
     setSubmittedQuery(trimmed);
     setActiveLens("custom");
     triggerThinkingTransition();

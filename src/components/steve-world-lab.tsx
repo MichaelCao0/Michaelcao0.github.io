@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 import {
+  playMcBlockBreak,
+  playMcJumpLand,
+  playMcMineHit,
+  playMcPlace,
+  playMcStep,
+} from "@/lib/sound-fx";
+import {
   createClassicSteveSkinCanvas,
   createMinecraftPartGeometry,
   createPixelSkinTexture,
@@ -186,6 +193,10 @@ export function SteveWorldLab() {
   const [cameraPreset, setCameraPreset] = useState<SteveCameraPreset>("studio");
   // Default OFF so the character stays 100% solidly assembled unless user activates Auto Tour or Exploded
   const [autoTour, setAutoTour] = useState(false);
+  // Default OFF so opening the page in a lab/library is always silent
+  const [sfxOn, setSfxOn] = useState(false);
+  const [rareDrop, setRareDrop] = useState<{ id: "naidan" | "naishu"; name: string; img: string } | null>(null);
+  const rareDropTimerRef = useRef<number | null>(null);
   const [gravity, setGravity] = useState(9.8);
   const [speed, setSpeed] = useState(1.0);
   const [explodeSlider, setExplodeSlider] = useState(0);
@@ -212,6 +223,7 @@ export function SteveWorldLab() {
     speed: 1.0,
     explode: 0,
     autoTour: false,
+    sfxOn: false,
   });
 
   const orbitRef = useRef({
@@ -237,8 +249,9 @@ export function SteveWorldLab() {
       speed,
       explode: explodeSlider,
       autoTour,
+      sfxOn,
     };
-  }, [action, viewMode, subsystem, gravity, speed, explodeSlider, autoTour]);
+  }, [action, viewMode, subsystem, gravity, speed, explodeSlider, autoTour, sfxOn]);
 
   useEffect(() => {
     applySkinRef.current?.(skinId);
@@ -769,6 +782,12 @@ export function SteveWorldLab() {
     let simTime = 0;
     let lastAction: SteveAction = stateRef.current.action;
     let prevTime: number | null = null;
+    let prevWalkStep = -1;
+    let prevMineSwing = -1;
+    let prevDebrisActive = false;
+    let prevPlaceDone = false;
+    let prevGrounded = true;
+    let breakCounter = 0;
 
     const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
@@ -788,6 +807,11 @@ export function SteveWorldLab() {
       if (current.action !== lastAction) {
         lastAction = current.action;
         simTime = 0;
+        prevWalkStep = -1;
+        prevMineSwing = -1;
+        prevDebrisActive = false;
+        prevPlaceDone = false;
+        prevGrounded = true;
       } else {
         simTime += dt;
       }
@@ -815,6 +839,51 @@ export function SteveWorldLab() {
         speed: current.speed,
         explode: smoothExplode,
       });
+
+      // Frame-synchronized Minecraft Web Audio SFX & rare Nai-Family block-break drop
+      if (current.action === "walk") {
+        const stepBucket = Math.floor(ws.gaitPhase / Math.PI);
+        if (prevWalkStep !== -1 && stepBucket !== prevWalkStep && current.sfxOn && !document.hidden) {
+          playMcStep(stepBucket % 2 === 0 ? "left" : "right");
+        }
+        prevWalkStep = stepBucket;
+      } else if (current.action === "mine") {
+        const debrisActive = ws.debrisPhase > 0;
+        if (debrisActive && !prevDebrisActive) {
+          breakCounter += 1;
+          const isRare = breakCounter % 3 === 2;
+          if (current.sfxOn && !document.hidden) {
+            playMcBlockBreak(isRare);
+          }
+          if (isRare) {
+            const pick =
+              breakCounter % 6 === 2
+                ? { id: "naidan" as const, name: "奶蛋 Naidan", img: "/naiwa/naidan.png" }
+                : { id: "naishu" as const, name: "奶鼠 Naishu", img: "/naiwa/naishu.svg" };
+            setRareDrop(pick);
+            if (rareDropTimerRef.current !== null) window.clearTimeout(rareDropTimerRef.current);
+            rareDropTimerRef.current = window.setTimeout(() => setRareDrop(null), 3200);
+          }
+        } else if (!debrisActive) {
+          const swingBucket = Math.floor(ws.gaitPhase * 3.8);
+          if (prevMineSwing !== -1 && swingBucket !== prevMineSwing && current.sfxOn && !document.hidden) {
+            playMcMineHit();
+          }
+          prevMineSwing = swingBucket;
+        }
+        prevDebrisActive = debrisActive;
+      } else if (current.action === "place") {
+        const placeDone = ws.blockProgress >= 0.92;
+        if (placeDone && !prevPlaceDone && current.sfxOn && !document.hidden) {
+          playMcPlace();
+        }
+        prevPlaceDone = placeDone;
+      } else if (current.action === "jump") {
+        if (ws.grounded && !prevGrounded && current.sfxOn && !document.hidden) {
+          playMcJumpLand();
+        }
+        prevGrounded = ws.grounded;
+      }
 
       // Exact flush rig at smoothExplode = 0, intentional CAD separation when exploded
       steveRoot.position.set(ws.x, ws.y, ws.z);
@@ -949,6 +1018,7 @@ export function SteveWorldLab() {
 
     return () => {
       disposed = true;
+      if (rareDropTimerRef.current !== null) window.clearTimeout(rareDropTimerRef.current);
       applySkinRef.current = null;
       window.cancelAnimationFrame(rafId);
       io.disconnect();
@@ -1036,6 +1106,22 @@ export function SteveWorldLab() {
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            className={`world-tour-btn ${sfxOn ? "is-active" : ""}`}
+            aria-pressed={sfxOn}
+            title="Toggle procedural Minecraft footsteps & mining SFX"
+            onClick={() => {
+              setSfxOn((prev) => {
+                const next = !prev;
+                if (next) playMcPlace();
+                return next;
+              });
+            }}
+          >
+            {sfxOn ? "🔊 SFX · On" : "🔇 SFX · Off"}
+          </button>
 
           <button
             type="button"
@@ -1257,6 +1343,22 @@ export function SteveWorldLab() {
           </div>
 
           <div className="world-lab-footer">
+            {rareDrop ? (
+              <button
+                type="button"
+                className="world-rare-drop"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent("nai-family-codex", { detail: { highlight: rareDrop.id } }),
+                  )
+                }
+                title="Hidden Nai-Family Easter egg — click to open Codex"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={rareDrop.img} alt={rareDrop.name} width={22} height={22} />
+                <span>Rare drop: {rareDrop.name} (+100 sanity)</span>
+              </button>
+            ) : null}
             <button
               type="button"
               className="world-papers-link"

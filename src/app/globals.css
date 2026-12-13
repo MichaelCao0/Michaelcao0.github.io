@@ -3410,7 +3410,7 @@ input:focus-visible {
     scroll-behavior: auto;
   }
 
-  *:not(.naiwa-sticker):not(.nai-parade-sprite),
+  *:not(.naiwa-sticker):not(.nai-parade-sprite):not(.nai-codex-sprite-btn),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
@@ -3796,6 +3796,7 @@ input:focus-visible {
 }
 
 .nai-codex-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3808,6 +3809,23 @@ input:focus-visible {
   transition: border-color 160ms ease, transform 160ms ease;
 }
 
+.nai-codex-bubble {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  z-index: 2;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+}
+
 .nai-codex-card.is-highlighted {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-soft);
@@ -3818,11 +3836,16 @@ input:focus-visible {
   background: transparent;
   padding: 0.2rem;
   cursor: pointer;
+  transform-origin: 50% 100%;
   transition: transform 160ms ease;
 }
 
 .nai-codex-sprite-btn:hover {
   transform: scale(1.08) rotate(-3deg);
+}
+
+.nai-codex-sprite-btn.is-speaking {
+  animation: naiwa-hop 0.56s cubic-bezier(0.3, 0.7, 0.4, 1) 2;
 }
 
 .nai-codex-sprite-btn img {

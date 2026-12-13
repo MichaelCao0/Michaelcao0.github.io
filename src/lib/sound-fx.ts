@@ -75,6 +75,55 @@ export function playNaiwaLaugh(variant: "short" | "long" = "short", volume = 0.6
   }
 }
 
+/** Play Naidan's iconic "Andi~" voice clip (/naiwa/andi.mp3). */
+export function playNaidanAndi(volume = 0.72): void {
+  if (typeof window === "undefined") return;
+  stopNaiwaLaugh();
+  try {
+    const audio = new Audio("/naiwa/andi.mp3");
+    audio.volume = Math.max(0, Math.min(1, volume));
+    activeLaughAudio = audio;
+    audio.addEventListener(
+      "ended",
+      () => {
+        if (activeLaughAudio === audio) activeLaughAudio = null;
+      },
+      { once: true },
+    );
+    void audio.play().catch(() => {
+      if (activeLaughAudio === audio) activeLaughAudio = null;
+    });
+  } catch {
+    // Audio unavailable in restricted environments
+  }
+}
+
+/** Playful high-pitched double-squeak chirp for Naishu ("奶鼠!"). */
+export function playNaishuSqueak(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const chirps: Array<[number, number, number]> = [
+    [0, 1080, 1620],
+    [0.13, 1240, 1860],
+  ];
+  chirps.forEach(([offset, startHz, endHz]) => {
+    const t = now + offset;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(startHz, t);
+    osc.frequency.exponentialRampToValueAtTime(endHz, t + 0.055);
+    osc.frequency.exponentialRampToValueAtTime(startHz * 1.12, t + 0.1);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.exponentialRampToValueAtTime(0.14, t + 0.014);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.12);
+  });
+}
+
 /** Crisp Minecraft-inspired grass/stone footstep. */
 export function playMcStep(foot: "left" | "right"): void {
   const ctx = getAudioContext();

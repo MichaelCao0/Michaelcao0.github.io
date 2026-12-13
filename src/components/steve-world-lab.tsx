@@ -9,6 +9,8 @@ import {
   playMcMineHit,
   playMcPlace,
   playMcStep,
+  playNaidanAndi,
+  playNaishuSqueak,
 } from "@/lib/sound-fx";
 import {
   createClassicSteveSkinCanvas,
@@ -858,9 +860,16 @@ export function SteveWorldLab() {
           if (isRare) {
             const pick =
               breakCounter % 6 === 2
-                ? { id: "naidan" as const, name: "奶蛋 Naidan", img: "/naiwa/naidan.png" }
-                : { id: "naishu" as const, name: "奶鼠 Naishu", img: "/naiwa/naishu.svg" };
+                ? { id: "naidan" as const, name: "奶蛋 · Andi～!", img: "/naiwa/naidan.png" }
+                : { id: "naishu" as const, name: "奶鼠 · 奶鼠！", img: "/naiwa/naishu.png" };
             setRareDrop(pick);
+            if (current.sfxOn && !document.hidden) {
+              if (pick.id === "naidan") {
+                playNaidanAndi(0.62);
+              } else {
+                playNaishuSqueak();
+              }
+            }
             if (rareDropTimerRef.current !== null) window.clearTimeout(rareDropTimerRef.current);
             rareDropTimerRef.current = window.setTimeout(() => setRareDrop(null), 3200);
           }

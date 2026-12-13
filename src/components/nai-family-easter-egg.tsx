@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { playEasterEggChime, playNaiwaLaugh, stopNaiwaLaugh } from "@/lib/sound-fx";
+import {
+  playEasterEggChime,
+  playNaidanAndi,
+  playNaishuSqueak,
+  playNaiwaLaugh,
+  stopNaiwaLaugh,
+} from "@/lib/sound-fx";
 
 type FamilyMemberId = "naiwa" | "naidan" | "naishu";
 
@@ -11,6 +17,8 @@ const NAI_FAMILY_MEMBERS: Array<{
   zh: string;
   en: string;
   img: string;
+  activeImg: string;
+  cry: string;
   tagline: string;
   note: string;
 }> = [
@@ -19,6 +27,8 @@ const NAI_FAMILY_MEMBERS: Array<{
     zh: "奶蛙",
     en: "Naiwa",
     img: "/naiwa/idle.gif",
+    activeImg: "/naiwa/laugh.png",
+    cry: "哈哈哈！",
     tagline: "The Laughing Pear",
     note: "Cream-yellow body, iconic green frog eyes, and unstoppable laughter.",
   },
@@ -27,16 +37,20 @@ const NAI_FAMILY_MEMBERS: Array<{
     zh: "奶蛋",
     en: "Naidan",
     img: "/naiwa/naidan.png",
-    tagline: "Egg-Form Variant",
-    note: "Rare drop from mining emerald voxels in the 3D World Model Lab.",
+    activeImg: "/naiwa/naidan.png",
+    cry: "Andi～!",
+    tagline: "“Andi～” · 奶蛋",
+    note: "圆滚滚的奶家族蛋形态，开口经典名台词就是喊一声「Andi～！」",
   },
   {
     id: "naishu",
     zh: "奶鼠",
     en: "Naishu",
-    img: "/naiwa/naishu.svg",
-    tagline: "Nai-Mouse Cosmology",
-    note: "Chubby round ears, twitchy whiskers, and hidden mascot of the Nai-family.",
+    img: "/naiwa/naishu.png",
+    activeImg: "/naiwa/naishu-laugh.png",
+    cry: "奶鼠！",
+    tagline: "“奶鼠！” · 奶家鼠鼠",
+    note: "大圆耳配细长尾巴的调皮小黄鼠，一戳就咧嘴喊「奶鼠！」",
   },
 ];
 
@@ -54,7 +68,7 @@ export function NaiFamilyEasterEgg() {
   const [codexOpen, setCodexOpen] = useState(false);
   const [highlightId, setHighlightId] = useState<FamilyMemberId | null>(null);
   const [playingLong, setPlayingLong] = useState(false);
-  const [naiwaLaughing, setNaiwaLaughing] = useState(false);
+  const [speakingId, setSpeakingId] = useState<FamilyMemberId | null>(null);
 
   const paradeTimerRef = useRef<number | null>(null);
   const longTimerRef = useRef<number | null>(null);
@@ -81,7 +95,7 @@ export function NaiFamilyEasterEgg() {
   const closeCodex = useCallback(() => {
     setCodexOpen(false);
     setPlayingLong(false);
-    setNaiwaLaughing(false);
+    setSpeakingId(null);
     stopNaiwaLaugh();
     if (longTimerRef.current !== null) window.clearTimeout(longTimerRef.current);
     if (shortTimerRef.current !== null) window.clearTimeout(shortTimerRef.current);
@@ -123,6 +137,9 @@ export function NaiFamilyEasterEgg() {
         if (keyBufferRef.current.endsWith("naiwa")) {
           keyBufferRef.current = "";
           openCodex("naiwa");
+        } else if (keyBufferRef.current.endsWith("andi")) {
+          keyBufferRef.current = "";
+          openCodex("naidan");
         }
       }
     };
@@ -149,27 +166,47 @@ export function NaiFamilyEasterEgg() {
 
   const handleShortLaugh = () => {
     setPlayingLong(false);
-    setNaiwaLaughing(true);
+    setHighlightId("naiwa");
+    setSpeakingId("naiwa");
     playNaiwaLaugh("short", 0.65);
     if (shortTimerRef.current !== null) window.clearTimeout(shortTimerRef.current);
-    shortTimerRef.current = window.setTimeout(() => setNaiwaLaughing(false), 1850);
+    shortTimerRef.current = window.setTimeout(() => setSpeakingId(null), 1850);
+  };
+
+  const handleNaidanAndi = () => {
+    setPlayingLong(false);
+    setHighlightId("naidan");
+    setSpeakingId("naidan");
+    playNaidanAndi(0.75);
+    if (shortTimerRef.current !== null) window.clearTimeout(shortTimerRef.current);
+    shortTimerRef.current = window.setTimeout(() => setSpeakingId(null), 1400);
+  };
+
+  const handleNaishuCall = () => {
+    setPlayingLong(false);
+    setHighlightId("naishu");
+    setSpeakingId("naishu");
+    playNaishuSqueak();
+    if (shortTimerRef.current !== null) window.clearTimeout(shortTimerRef.current);
+    shortTimerRef.current = window.setTimeout(() => setSpeakingId(null), 1400);
   };
 
   const handleToggleLongLaugh = () => {
     if (playingLong) {
       stopNaiwaLaugh();
       setPlayingLong(false);
-      setNaiwaLaughing(false);
+      setSpeakingId(null);
       if (longTimerRef.current !== null) window.clearTimeout(longTimerRef.current);
       return;
     }
     setPlayingLong(true);
-    setNaiwaLaughing(true);
+    setHighlightId("naiwa");
+    setSpeakingId("naiwa");
     playNaiwaLaugh("long", 0.58);
     if (longTimerRef.current !== null) window.clearTimeout(longTimerRef.current);
     longTimerRef.current = window.setTimeout(() => {
       setPlayingLong(false);
-      setNaiwaLaughing(false);
+      setSpeakingId(null);
     }, 14200);
   };
 
@@ -185,7 +222,7 @@ export function NaiFamilyEasterEgg() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/naiwa/naidan.png" alt="" className="nai-parade-sprite is-2" width={60} height={60} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/naiwa/naishu.svg" alt="" className="nai-parade-sprite is-3" width={62} height={62} />
+            <img src="/naiwa/naishu.png" alt="" className="nai-parade-sprite is-3" width={62} height={62} />
           </div>
           <button
             type="button"
@@ -227,25 +264,31 @@ export function NaiFamilyEasterEgg() {
 
             <div className="nai-codex-grid">
               {NAI_FAMILY_MEMBERS.map((member) => {
-                const imgSrc =
-                  member.id === "naiwa" && naiwaLaughing ? "/naiwa/laugh.png" : member.img;
+                const isSpeaking = speakingId === member.id;
+                const imgSrc = isSpeaking ? member.activeImg : member.img;
                 return (
                   <div
                     key={member.id}
                     className={`nai-codex-card ${highlightId === member.id ? "is-highlighted" : ""}`}
                   >
+                    {isSpeaking ? (
+                      <span className="nai-codex-bubble" aria-live="polite">
+                        {member.cry}
+                      </span>
+                    ) : null}
                     <button
                       type="button"
-                      className="nai-codex-sprite-btn"
+                      className={`nai-codex-sprite-btn ${isSpeaking ? "is-speaking" : ""}`}
                       onClick={() => {
-                        setHighlightId(member.id);
                         if (member.id === "naiwa") {
                           handleShortLaugh();
+                        } else if (member.id === "naidan") {
+                          handleNaidanAndi();
                         } else {
-                          playEasterEggChime();
+                          handleNaishuCall();
                         }
                       }}
-                      title={`Tap ${member.zh}`}
+                      title={`Tap ${member.zh} (${member.cry})`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={imgSrc} alt={`${member.zh} (${member.en})`} width={92} height={92} />
@@ -265,6 +308,12 @@ export function NaiFamilyEasterEgg() {
             <div className="nai-codex-actions">
               <button type="button" className="nai-codex-btn" onClick={handleShortLaugh}>
                 🔊 奶蛙短笑 (1.8s)
+              </button>
+              <button type="button" className="nai-codex-btn" onClick={handleNaidanAndi}>
+                🥚 奶蛋喊 Andi～
+              </button>
+              <button type="button" className="nai-codex-btn" onClick={handleNaishuCall}>
+                🐭 奶鼠！
               </button>
               <button
                 type="button"
@@ -286,7 +335,7 @@ export function NaiFamilyEasterEgg() {
             </div>
 
             <p className="nai-codex-foot">
-              Secret triggers: 5× tap Naiwa · mine emerald ore in Sim Lab · finish zhe_cao.py · type &quot;naiwa&quot;.
+              Secret triggers: 5× tap Naiwa · mine emerald ore in Sim Lab · finish zhe_cao.py · type &quot;naiwa&quot; or &quot;andi&quot;.
             </p>
           </div>
         </div>

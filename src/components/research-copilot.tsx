@@ -122,8 +122,8 @@ export function ResearchCopilot({
       selectPreset("overview", false);
       return;
     }
-    if (/奶家人|奶蛙|奶鼠|奶蛋|naiwa|naidan|naishu/i.test(trimmed)) {
-      const highlight = /奶蛋|naidan/i.test(trimmed)
+    if (/奶家人|奶蛙|奶鼠|奶蛋|安迪|naiwa|naidan|naishu|andi/i.test(trimmed)) {
+      const highlight = /奶蛋|安迪|naidan|andi/i.test(trimmed)
         ? "naidan"
         : /奶鼠|naishu/i.test(trimmed)
           ? "naishu"

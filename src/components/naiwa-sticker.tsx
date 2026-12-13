@@ -14,18 +14,9 @@ export function NaiwaSticker() {
   const [laughing, setLaughing] = useState(false);
   const [laughFrame, setLaughFrame] = useState<0 | 1>(0);
   const [muted, setMuted] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
   const timerRef = useRef<number | null>(null);
   const frameIntervalRef = useRef<number | null>(null);
   const tapTimesRef = useRef<number[]>([]);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
-    sync();
-    media.addEventListener?.("change", sync);
-    return () => media.removeEventListener?.("change", sync);
-  }, []);
 
   useEffect(
     () => () => {
@@ -44,11 +35,9 @@ export function NaiwaSticker() {
     }
 
     if (frameIntervalRef.current !== null) window.clearInterval(frameIntervalRef.current);
-    if (!reducedMotion) {
-      frameIntervalRef.current = window.setInterval(() => {
-        setLaughFrame((prev) => (prev === 0 ? 1 : 0));
-      }, 240);
-    }
+    frameIntervalRef.current = window.setInterval(() => {
+      setLaughFrame((prev) => (prev === 0 ? 1 : 0));
+    }, 240);
 
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => {
@@ -70,7 +59,7 @@ export function NaiwaSticker() {
     } else {
       tapTimesRef.current = recent;
     }
-  }, [muted, reducedMotion]);
+  }, [muted]);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -84,9 +73,7 @@ export function NaiwaSticker() {
     ? laughFrame === 1
       ? "/naiwa/laugh-up.png"
       : "/naiwa/laugh.png"
-    : reducedMotion
-      ? "/naiwa/listen.png"
-      : "/naiwa/idle.gif";
+    : "/naiwa/idle.gif";
 
   return (
     <div className="nailong-avatar-shell">

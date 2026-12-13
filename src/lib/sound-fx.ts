@@ -10,6 +10,30 @@
 let sharedCtx: AudioContext | null = null;
 let sharedNoiseBuffer: AudioBuffer | null = null;
 let activeLaughAudio: HTMLAudioElement | null = null;
+const cachedClips = new Map<string, HTMLAudioElement>();
+
+function getOrCreateClip(src: string): HTMLAudioElement {
+  let audio = cachedClips.get(src);
+  if (!audio) {
+    audio = new Audio(src);
+    audio.preload = "auto";
+    cachedClips.set(src, audio);
+  }
+  return audio;
+}
+
+/** Warm browser audio cache for instant playback when the Nai-Family Codex opens. */
+export function preloadNaiwaAudio(): void {
+  if (typeof window === "undefined") return;
+  for (const src of ["/naiwa/laugh.wav", "/naiwa/laugh-long.mp3", "/naiwa/andi.mp3"]) {
+    try {
+      const clip = getOrCreateClip(src);
+      if (clip.readyState === 0) clip.load();
+    } catch {
+      // ignore audio preload errors
+    }
+  }
+}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -57,7 +81,8 @@ export function playNaiwaLaugh(variant: "short" | "long" = "short", volume = 0.6
   stopNaiwaLaugh();
   const src = variant === "long" ? "/naiwa/laugh-long.mp3" : "/naiwa/laugh.wav";
   try {
-    const audio = new Audio(src);
+    const audio = getOrCreateClip(src);
+    audio.currentTime = 0;
     audio.volume = Math.max(0, Math.min(1, volume));
     activeLaughAudio = audio;
     audio.addEventListener(
@@ -80,7 +105,8 @@ export function playNaidanAndi(volume = 0.72): void {
   if (typeof window === "undefined") return;
   stopNaiwaLaugh();
   try {
-    const audio = new Audio("/naiwa/andi.mp3");
+    const audio = getOrCreateClip("/naiwa/andi.mp3");
+    audio.currentTime = 0;
     audio.volume = Math.max(0, Math.min(1, volume));
     activeLaughAudio = audio;
     audio.addEventListener(

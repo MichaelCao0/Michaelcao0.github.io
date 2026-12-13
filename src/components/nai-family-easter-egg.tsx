@@ -7,6 +7,7 @@ import {
   playNaidanAndi,
   playNaishuSqueak,
   playNaiwaLaugh,
+  preloadNaiwaAudio,
   stopNaiwaLaugh,
 } from "@/lib/sound-fx";
 
@@ -89,6 +90,7 @@ export function NaiFamilyEasterEgg() {
   const openCodex = useCallback((highlight: FamilyMemberId | null = null) => {
     setHighlightId(highlight);
     setCodexOpen(true);
+    preloadNaiwaAudio();
     playEasterEggChime();
   }, []);
 
@@ -207,7 +209,7 @@ export function NaiFamilyEasterEgg() {
     longTimerRef.current = window.setTimeout(() => {
       setPlayingLong(false);
       setSpeakingId(null);
-    }, 14200);
+    }, 11500);
   };
 
   if (!paradeMsg && !codexOpen) return null;
@@ -320,7 +322,7 @@ export function NaiFamilyEasterEgg() {
                 className={`nai-codex-btn ${playingLong ? "is-active" : ""}`}
                 onClick={handleToggleLongLaugh}
               >
-                {playingLong ? "⏹ 停止爆笑" : "🤣 爆笑原声 (14s)"}
+                {playingLong ? "⏹ 停止爆笑" : "🤣 爆笑原声 (11s)"}
               </button>
               <button
                 type="button"

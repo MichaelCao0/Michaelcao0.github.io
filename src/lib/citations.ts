@@ -57,21 +57,21 @@ const CITEBEAT_SOURCES = [
 export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
   schema: "citation.snapshot",
   schemaVersion: 1,
-  generatedAt: "2026-12-08T12:49:28Z",
+  generatedAt: "2026-12-13T12:21:24Z",
   source: {
     provider: "combined",
     authorId: "p-Rt0KUAAAAJ",
     s2AuthorId: "2345895060",
     profileUrl: SCHOLAR_PROFILE_URL,
-    fetchedAt: "2026-12-08T12:49:28Z",
+    fetchedAt: "2026-12-13T12:21:24Z",
   },
   metrics: {
     citations: 268,
     gsCitations: 267,
-    s2Citations: 226,
+    s2Citations: 230,
     hIndex: 7,
     i10Index: 6,
-    paperCount: 10,
+    paperCount: 12,
   },
   period: {
     mode: "combined",
@@ -84,7 +84,7 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
       title: "OmniVideoBench: Towards Audio-Visual Understanding Evaluation for Omni MLLMs",
       citations: 87,
       gsCitations: 87,
-      s2Citations: 74,
+      s2Citations: 77,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=14608674073757441090,17812424618293257815,2738140945755848585",
       s2Url: "https://www.semanticscholar.org/paper/b74307e11deeda40470b20685bb9808379e18cb2",
@@ -124,7 +124,7 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
       title: "Frontier-Eng: Benchmarking Self-Evolving Agents on Real-World Engineering Tasks with Generative Optimization",
       citations: 21,
       gsCitations: 21,
-      s2Citations: 19,
+      s2Citations: 20,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=1765953663516271874",
       s2Url: "https://www.semanticscholar.org/paper/79751c9c6ec72a5d6cef9f47178646f22d068e4a",
@@ -178,8 +178,26 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
       delta: 0,
       url: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p-Rt0KUAAAAJ&pagesize=100&citation_for_view=p-Rt0KUAAAAJ:hqOjcs7Dif8C",
     },
+    {
+      id: "p-Rt0KUAAAAJ:lvsg-bench",
+      title: "LVSG-Bench: Grounded Long-Form Video-to-Script Generation with Scene and Event Diagnostics",
+      citations: 0,
+      gsCitations: 0,
+      s2Citations: null,
+      delta: 0,
+      url: "https://ar-rsi.github.io/",
+    },
+    {
+      id: "p-Rt0KUAAAAJ:3d-coding",
+      title: "3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications",
+      citations: 0,
+      gsCitations: 0,
+      s2Citations: null,
+      delta: 0,
+      url: "https://arxiv.org/abs/2612.17181",
+    },
   ],
-  trend: [{ at: "2026-12-08T12:49:28Z", citations: 268 }],
+  trend: [{ at: "2026-12-13T12:21:24Z", citations: 268 }],
 };
 
 export function normalizeCitationTitle(raw: string): string {
@@ -296,7 +314,7 @@ export function findPaperCitation(
 
 export function formatSnapshotDate(snapshot: CiteBeatSnapshot): string {
   const iso = snapshot.source.fetchedAt || snapshot.generatedAt || "";
-  return iso.length >= 10 ? iso.slice(0, 10) : "2026-12-08";
+  return iso.length >= 10 ? iso.slice(0, 10) : "2026-12-13";
 }
 
 export function formatSourceBreakdown(snapshot: CiteBeatSnapshot): string {

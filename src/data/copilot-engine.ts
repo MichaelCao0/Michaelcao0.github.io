@@ -168,15 +168,17 @@ export function buildPresetSynthesis(
   const avscap = findBySlugOrTitle(publications, "avscap");
   const omnihalluc = findBySlugOrTitle(publications, "omnihalluc");
   const omnivideo = findBySlugOrTitle(publications, "omnivideobench");
+  const lvsg = findBySlugOrTitle(publications, "lvsg-bench");
   const frontier = findBySlugOrTitle(publications, "frontier-eng");
   const safedial = findBySlugOrTitle(publications, "safedialbench");
   const cagd = findBySlugOrTitle(publications, "stabilizing-language-models");
+  const coding3d = findBySlugOrTitle(publications, "3d-coding");
   const predControl = findBySlugOrTitle(publications, "from-prediction-to-control");
   const roborouter = findBySlugOrTitle(publications, "roborouter");
   const latent = findBySlugOrTitle(publications, "the-latent-space");
 
   if (lens === "mllms") {
-    const sources = [t2av, avscap, omnihalluc, omnivideo].filter(
+    const sources = [t2av, avscap, omnihalluc, omnivideo, lvsg].filter(
       (item): item is Publication => Boolean(item),
     );
     const acceptedCount = sources.filter((item) => item.status === "accepted").length;
@@ -192,8 +194,8 @@ export function buildPresetSynthesis(
         },
         {
           id: "m2",
-          text: "For audio-visual understanding, AVSCap (EMNLP 2026 Main) orchestrates audio-visual synergy for omni-modal video captioning, while OmniVideoBench (ICLR 2026) establishes broad evaluation across omni MLLMs",
-          citations: [2, 4].filter((n) => n <= sources.length),
+          text: "For audio-visual understanding, AVSCap (EMNLP 2026 Main) orchestrates audio-visual synergy for omni-modal video captioning, OmniVideoBench (ICLR 2026) evaluates omni MLLMs, and LVSG-Bench (AACL-IJCNLP 2026 ARRSI Workshop, 2nd author) diagnoses long-form video-to-script generation",
+          citations: [2, 4, 5].filter((n) => n <= sources.length),
         },
         {
           id: "m3",
@@ -246,7 +248,7 @@ export function buildPresetSynthesis(
   }
 
   if (lens === "world-models") {
-    const sources = [predControl, roborouter, latent].filter(
+    const sources = [coding3d, predControl, roborouter, latent].filter(
       (item): item is Publication => Boolean(item),
     );
     return {
@@ -256,18 +258,18 @@ export function buildPresetSynthesis(
       segments: [
         {
           id: "w1",
-          text: "Bridging predictive modeling and embodied control, From Prediction to Control surveys closed-loop world models for robot learning, aligned with ongoing research at FreedomAI, CUHK-Shenzhen",
-          citations: [1].filter((n) => n <= sources.length),
+          text: "Bridging executable 3D representations and embodied control, 3D Coding surveys Code World Models and executable 3D programs, while From Prediction to Control surveys closed-loop world models for robot learning—aligned with ongoing research at FreedomAI, CUHK-Shenzhen",
+          citations: [1, 2].filter((n) => n <= sources.length),
         },
         {
           id: "w2",
           text: "For real-world robotic execution, RoboRouter proposes training-free policy routing for robotic manipulation, complemented by FP8/BF16 RL policy deployment experience at AgiBot",
-          citations: [2].filter((n) => n <= sources.length),
+          citations: [3].filter((n) => n <= sources.length),
         },
         {
           id: "w3",
           text: "At the representation level, The Latent Space examines the foundations, evolution, mechanisms, and capabilities of latent world representations",
-          citations: [3].filter((n) => n <= sources.length),
+          citations: [4].filter((n) => n <= sources.length),
         },
       ],
       trace: [

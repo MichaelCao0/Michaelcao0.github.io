@@ -1,7 +1,7 @@
-- 2026-12 | 📚 Co-authored *3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications* (survey on executable 3D & Code World Models).
+- 2026-12 | 📄 Released *3D Coding*, a survey on executable 3D representations and Code World Models.
 - 2026-12 | 🎉 *LVSG-Bench* was accepted to the AACL-IJCNLP 2026 ARRSI Workshop.
-- 2026-11 | 📚 Co-authored *From Prediction to Control: A Survey of Closed-Loop World Models for Robot Learning*.
-- 2026-09 | 🚀 1 paper was accepted to NeurIPS 2026.
-- 2026-08 | 🎊 2 papers were accepted to EMNLP 2026.
-- 2026-05 | 🏆 1 paper was accepted to ICML 2026; *T2AV-Compass* was also selected for CVPR 2026 VGBE Workshop Oral.
-- 2026-01 | 🎊 3 papers were accepted to ICLR 2026.
+- 2026-11 | 📄 Released *From Prediction to Control*, a survey on closed-loop robot world models.
+- 2026-09 | 🎉 *Frontier-Eng* was accepted to NeurIPS 2026.
+- 2026-08 | 🎉 *AVSCap* and *OmniHalluc-L* were accepted to EMNLP 2026.
+- 2026-05 | 🎉 *T2AV-Compass* was accepted to ICML 2026 and selected for CVPR 2026 VGBE Workshop Oral.
+- 2026-01 | 🎉 3 papers (including *OmniVideoBench* and *SafeDialBench*) were accepted to ICLR 2026.

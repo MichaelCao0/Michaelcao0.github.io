@@ -280,7 +280,7 @@ export function buildPortfolioTrace(input: {
   });
   const callAboutLine = addLine("    me: Profile = about()", { sectionId: "about" });
   const callPillarsLine = addLine("    pillars: list[str] = research_pillars(me)", { sectionId: "pillars" });
-  const callNewsLine = addLine("    recent_news(limit=6)", { sectionId: "news" });
+  const callNewsLine = addLine("    recent_news()", { sectionId: "news" });
   const callLabLine = addLine("    world_model_lab(skin='naiwa', action='walk')", { sectionId: "lab" });
   const callPubsLine = addLine("    papers: list[Paper] = selected_publications()", { sectionId: "publications" });
   const callExpLine = addLine("    experience_and_systems()", { sectionId: "experience" });
@@ -397,7 +397,7 @@ export function buildPortfolioTrace(input: {
 
   // ── Section 3: def recent_news() -> None ──
   addLine("@trace.section('03 · Timeline')", { sectionId: "news" });
-  const newsDefLine = addLine("def recent_news(limit: int = 6) -> None:", {
+  const newsDefLine = addLine("def recent_news() -> None:", {
     note: "Chronological research milestones and paper acceptances.",
     sectionId: "news",
     fnSignature: "recent_news()",
@@ -411,7 +411,7 @@ export function buildPortfolioTrace(input: {
       meta: "2026 Milestones",
     },
   });
-  const topNews = news.slice(0, 6);
+  const topNews = news;
   const newsLines: number[] = [];
   topNews.forEach((item, idx) => {
     const ln = addLine(`    news_item(${pyQuote(item.date)}, ${pyQuote(item.text, 66)})`, {
@@ -754,9 +754,9 @@ export function buildPortfolioTrace(input: {
     stack: ["main()"],
     sectionId: "news",
     sectionLabel: "recent_news()",
-    stdout: "Calling recent_news(limit=6)...",
+    stdout: "Calling recent_news()...",
     env: [
-      { name: "next_call", typeTag: "Callable", value: "recent_news(limit=6)" },
+      { name: "next_call", typeTag: "Callable", value: "recent_news()" },
       { name: "total_logged", typeTag: "int", value: news.length },
     ],
   });
@@ -774,8 +774,8 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "recent_news()"],
     sectionId: "news",
     sectionLabel: "recent_news()",
-    stdout: "Streaming latest 6 milestones...",
-    env: [{ name: "limit", typeTag: "int", value: 6 }],
+    stdout: `Streaming all ${topNews.length} milestones...`,
+    env: [{ name: "count", typeTag: "int", value: topNews.length }],
   });
   recordStep({
     lineNumber: newsHeadingLine,
@@ -783,7 +783,7 @@ export function buildPortfolioTrace(input: {
     stack: ["main()", "recent_news()"],
     sectionId: "news",
     sectionLabel: "recent_news()",
-    env: [{ name: "dates", typeTag: "list[6]", value: topNews.map((n) => n.date) }],
+    env: [{ name: "dates", typeTag: `list[${topNews.length}]`, value: topNews.map((n) => n.date) }],
   });
   newsLines.forEach((ln, idx) => {
     const item = topNews[idx];

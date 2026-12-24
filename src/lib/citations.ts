@@ -57,18 +57,18 @@ const CITEBEAT_SOURCES = [
 export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
   schema: "citation.snapshot",
   schemaVersion: 1,
-  generatedAt: "2026-12-13T12:21:24Z",
+  generatedAt: "2026-12-24T07:33:16Z",
   source: {
     provider: "combined",
     authorId: "p-Rt0KUAAAAJ",
     s2AuthorId: "2345895060",
     profileUrl: SCHOLAR_PROFILE_URL,
-    fetchedAt: "2026-12-13T12:21:24Z",
+    fetchedAt: "2026-12-24T07:33:16Z",
   },
   metrics: {
-    citations: 268,
-    gsCitations: 267,
-    s2Citations: 230,
+    citations: 284,
+    gsCitations: 283,
+    s2Citations: 247,
     hIndex: 7,
     i10Index: 6,
     paperCount: 12,
@@ -82,9 +82,9 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
     {
       id: "p-Rt0KUAAAAJ:2osOgNQ5qMEC",
       title: "OmniVideoBench: Towards Audio-Visual Understanding Evaluation for Omni MLLMs",
-      citations: 87,
-      gsCitations: 87,
-      s2Citations: 77,
+      citations: 92,
+      gsCitations: 92,
+      s2Citations: 83,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=14608674073757441090,17812424618293257815,2738140945755848585",
       s2Url: "https://www.semanticscholar.org/paper/b74307e11deeda40470b20685bb9808379e18cb2",
@@ -92,8 +92,8 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
     {
       id: "p-Rt0KUAAAAJ:u5HHmVD_uO8C",
       title: "SafeDialBench: A Fine-Grained Safety Evaluation Benchmark for Large Language Models in Multi-Turn Dialogues with Diverse Jailbreak Attacks",
-      citations: 52,
-      gsCitations: 52,
+      citations: 54,
+      gsCitations: 54,
       s2Citations: 35,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=956542987779571029,11174377281617190894",
@@ -102,9 +102,9 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
     {
       id: "p-Rt0KUAAAAJ:Y0pCki6q_DkC",
       title: "The Latent Space: Foundation, Evolution, Mechanism, Ability, and Outlook",
-      citations: 49,
-      gsCitations: 48,
-      s2Citations: 49,
+      citations: 50,
+      gsCitations: 50,
+      s2Citations: 50,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=5981428289540025412,756074371881393365,11551412551554389963",
       s2Url: "https://www.semanticscholar.org/paper/ac3f8973d4e7fba2f7c071b220f3b67b25c96d9a",
@@ -112,9 +112,9 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
     {
       id: "p-Rt0KUAAAAJ:zYLM7Y9cAGgC",
       title: "T2AV-Compass: Towards Unified Evaluation for Text-to-Audio-Video Generation",
-      citations: 31,
-      gsCitations: 31,
-      s2Citations: 29,
+      citations: 32,
+      gsCitations: 32,
+      s2Citations: 31,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=13949479954395574661",
       s2Url: "https://www.semanticscholar.org/paper/e2d3e10c56d185113ff4376b8b923cf92cccb1b7",
@@ -122,9 +122,9 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
     {
       id: "p-Rt0KUAAAAJ:W7OEmFMy1HYC",
       title: "Frontier-Eng: Benchmarking Self-Evolving Agents on Real-World Engineering Tasks with Generative Optimization",
-      citations: 21,
-      gsCitations: 21,
-      s2Citations: 20,
+      citations: 25,
+      gsCitations: 24,
+      s2Citations: 25,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=1765953663516271874",
       s2Url: "https://www.semanticscholar.org/paper/79751c9c6ec72a5d6cef9f47178646f22d068e4a",
@@ -134,7 +134,7 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
       title: "RoboRouter: Training-Free Policy Routing for Robotic Manipulation",
       citations: 14,
       gsCitations: 14,
-      s2Citations: 9,
+      s2Citations: 10,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8308896708102648776",
       s2Url: "https://www.semanticscholar.org/paper/cc98561fddf03e2713332a39c83894cc7d2cd7e5",
@@ -142,9 +142,9 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
     {
       id: "p-Rt0KUAAAAJ:roLk4NBRz8UC",
       title: "AVSCap: Orchestrating Audio-Visual Synergy for Omni-modal Video Captioning",
-      citations: 7,
-      gsCitations: 7,
-      s2Citations: 6,
+      citations: 8,
+      gsCitations: 8,
+      s2Citations: 7,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=17713668957479554074",
       s2Url: "https://www.semanticscholar.org/paper/9114866a88038273e9c83240736fea8550f5ec92",
@@ -152,12 +152,21 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
     {
       id: "p-Rt0KUAAAAJ:YsMSGLbcyi4C",
       title: "OmniHalluc-L: Counterfactual Benchmarking and Modality-Perturbation Reliability Calibration for Long-Form Omni Hallucination",
-      citations: 6,
-      gsCitations: 6,
-      s2Citations: 4,
+      citations: 7,
+      gsCitations: 7,
+      s2Citations: 5,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=2950978931883678230",
       s2Url: "https://www.semanticscholar.org/paper/e290a53f70d7bd71e59450096bc752db6a92c9b8",
+    },
+    {
+      id: "p-Rt0KUAAAAJ:hqOjcs7Dif8C",
+      title: "From Prediction to Control: A Survey of Closed-Loop World Models for Robot Learning",
+      citations: 1,
+      gsCitations: 1,
+      s2Citations: null,
+      delta: 0,
+      url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16431809632511750166",
     },
     {
       id: "p-Rt0KUAAAAJ:UebtZRa9Y70C",
@@ -168,15 +177,6 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=12965736311673186828",
       s2Url: "https://www.semanticscholar.org/paper/7fb05ad81763ec73ed6c159ca07de76145146164",
-    },
-    {
-      id: "p-Rt0KUAAAAJ:hqOjcs7Dif8C",
-      title: "From Prediction to Control: A Survey of Closed-Loop World Models for Robot Learning",
-      citations: 0,
-      gsCitations: 0,
-      s2Citations: null,
-      delta: 0,
-      url: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p-Rt0KUAAAAJ&pagesize=100&citation_for_view=p-Rt0KUAAAAJ:hqOjcs7Dif8C",
     },
     {
       id: "p-Rt0KUAAAAJ:lvsg-bench",
@@ -192,12 +192,13 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
       title: "3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications",
       citations: 0,
       gsCitations: 0,
-      s2Citations: null,
+      s2Citations: 0,
       delta: 0,
       url: "https://arxiv.org/abs/2612.17181",
+      s2Url: "https://www.semanticscholar.org/paper/90b92dbc20c6cb22a042c4d7dda3468532327577",
     },
   ],
-  trend: [{ at: "2026-12-13T12:21:24Z", citations: 268 }],
+  trend: [{ at: "2026-12-24T07:33:16Z", citations: 284 }],
 };
 
 export function normalizeCitationTitle(raw: string): string {
@@ -314,7 +315,7 @@ export function findPaperCitation(
 
 export function formatSnapshotDate(snapshot: CiteBeatSnapshot): string {
   const iso = snapshot.source.fetchedAt || snapshot.generatedAt || "";
-  return iso.length >= 10 ? iso.slice(0, 10) : "2026-12-13";
+  return iso.length >= 10 ? iso.slice(0, 10) : "2026-12-24";
 }
 
 export function formatSourceBreakdown(snapshot: CiteBeatSnapshot): string {

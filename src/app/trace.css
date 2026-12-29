@@ -700,6 +700,10 @@
   color: var(--tr-ink);
 }
 
+@media (min-width: 721px) {
+  .trace-hero-role::before { content: "— "; }
+}
+
 .trace-hero-role {
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 0.94rem;
@@ -858,7 +862,7 @@
 }
 
 .trace-pillar-card {
-  border-left: 2px solid var(--accent-border);
+  border-left: 2px solid var(--topic-color, var(--accent-border));
   padding: 0.15rem 0.25rem 0.15rem 0.75rem;
 }
 
@@ -910,23 +914,26 @@
 /* Naiwa sticker docked beside the name in the hero (first screen) */
 .trace-hero-avatar {
   float: right;
-  width: 196px;
-  margin: 0.2rem 0 0.6rem 1.4rem;
+  width: 154px;
+  margin: 0.2rem 0 0.35rem 1.2rem;
 }
+
+.trace-hero-avatar .nailong-canvas-frame { height: 144px; }
+.trace-hero-avatar .naiwa-sticker img { width: 124px; height: 124px; }
 
 @media (max-width: 720px) {
   .trace-hero-avatar {
-    width: 118px;
+    width: 96px;
     margin: 0.1rem 0 0.4rem 0.8rem;
   }
 
   .trace-hero-avatar .nailong-canvas-frame {
-    height: 118px;
+    height: 96px;
   }
 
   .trace-hero-avatar .naiwa-sticker img {
-    width: 92px;
-    height: 92px;
+    width: 78px;
+    height: 78px;
   }
 
   .trace-hero-avatar .naiwa-sticker-shadow {
@@ -1708,11 +1715,17 @@
     padding-right: 0;
   }
 
+  .trace-hero-eyebrow, .trace-hero-dot { display: none; }
+  .trace-hero-lead { font-size: 0.91rem; }
   .trace-hero-title {
     font-size: 1.45rem;
   }
 
-  .trace-metrics-strip,
+  .trace-metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
   .trace-pillars-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.55rem;
@@ -1744,4 +1757,121 @@
   .trace-env-footer {
     display: none;
   }
+}
+
+/* Reading mode and shortcuts into the executable portfolio. */
+.trace-profile-link {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.trace-github-more {
+  position: relative;
+  color: var(--tr-link);
+  font-size: 0.78rem;
+}
+
+.trace-github-more summary {
+  list-style: none;
+  padding: 0.18rem 0.45rem;
+  border: 1px solid var(--tr-border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.trace-github-more summary::-webkit-details-marker { display: none; }
+.trace-github-more a {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 8;
+  white-space: nowrap;
+  background: var(--tr-editor-bg);
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--tr-border);
+  box-shadow: var(--tr-env-shadow);
+}
+
+.trace-papers-cta,
+.trace-papers-cta:hover {
+  color: var(--tr-editor-bg);
+  background: var(--tr-link);
+  border-color: var(--tr-link);
+  cursor: pointer;
+}
+
+.trace-papers-cta:hover { background: var(--tr-link-hover); }
+.trace-metric-head { flex-wrap: wrap; gap: 0.12rem 0.4rem; }
+
+.trace-pillar-card {
+  display: flex;
+  flex-direction: column;
+  color: var(--topic-color);
+  text-decoration: none;
+  border-radius: 0 6px 6px 0;
+  transition: background-color 160ms ease;
+}
+
+.trace-pillar-card:hover,
+.trace-pillar-card:focus-visible,
+.trace-line.is-current .trace-paper-row {
+  background: color-mix(in srgb, var(--topic-color) 7%, transparent);
+}
+
+.trace-pillar-cnt {
+  color: var(--topic-color);
+  background: color-mix(in srgb, var(--topic-color) 9%, transparent);
+}
+
+.trace-work {
+  font-size: 0.84rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+}
+
+.trace-pillar-card:hover .trace-work { text-decoration: underline; }
+.trace-paper-row {
+  border-left: 2px solid var(--topic-color);
+  padding-left: 0.7rem;
+}
+.trace-topic-chip { color: var(--topic-color); }
+.trace-news-toggle {
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tr-link);
+  cursor: pointer;
+}
+.trace-news-toggle:hover { text-decoration: underline; }
+.trace-readership {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 0.75rem 2rem;
+}
+.trace-sec-short { display: none; }
+
+@media (max-width: 1080px) {
+  .trace-sec-long { display: none; }
+  .trace-sec-short { display: inline; }
+  .trace-section-strip { flex-wrap: wrap; mask-image: none; -webkit-mask-image: none; }
+  .trace-sec-pill { padding: 0.25rem 0.42rem; }
+  .trace-sec-pill[data-section="main"] { display: none; }
+}
+
+@media (max-width: 720px) {
+  .trace-section-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.2rem;
+  }
+  .trace-sec-pill { justify-content: center; padding: 0.28rem 0; }
+  .trace-file-tab { min-width: 0; }
+  .trace-step-counter { display: none; }
+  .trace-header-left, .trace-toolbar { justify-content: space-between; width: 100%; }
+  .trace-metric-live time { white-space: nowrap; font-size: 0.68rem; }
+  .trace-pillar-card { padding-block: 0.4rem; }
+  .trace-metric-head { line-height: 1.22; }
+  .trace-hero-role { display: block; margin-top: 0.18rem; font-size: 0.82rem; }
+  .trace-news-toggle, .trace-paper-link, .trace-link-pill { min-height: 30px; }
 }

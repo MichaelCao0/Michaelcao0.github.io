@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  citationSource,
   formatSnapshotDate,
   formatSourceBreakdown,
   SCHOLAR_PROFILE_URL,
@@ -34,7 +35,7 @@ export function LiveMetricStrip({ staticMetrics }: { staticMetrics: StaticMetric
         target="_blank"
         rel="noreferrer"
         className="metric-card metric-card-live"
-        title={`Citations fused from Google Scholar + Semantic Scholar (${sourceSummary} · ${updated}${isLive ? " · live" : ""})`}
+        title={`${citationSource(snapshot)} (${sourceSummary} · ${updated}${isLive ? " · live" : ""})`}
       >
         <div className="metric-value-row">
           <strong className="metric-value">{citations}</strong>
@@ -44,7 +45,8 @@ export function LiveMetricStrip({ staticMetrics }: { staticMetrics: StaticMetric
           Citations
           <span className={`metric-live-dot ${isLive ? "is-live" : ""}`} aria-hidden="true" />
         </span>
-        <span className="metric-detail">{indexParts || `Updated ${updated}`}</span>
+        <span className="metric-detail">{indexParts}</span>
+        <span className="metric-detail">{citationSource(snapshot)} · <time dateTime={updated} className="whitespace-nowrap">Updated {updated}</time></span>
       </a>
 
       {staticMetrics.map((metric) => (

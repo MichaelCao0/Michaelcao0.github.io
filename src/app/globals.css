@@ -906,16 +906,37 @@ input:focus-visible {
       background-color var(--dur-std) ease;
   }
 
-  .interest-card:nth-child(1) {
-    border-top: 2.5px solid var(--venue-iclr-ink);
+  .interest-card[data-topic] {
+    border-top: 2.5px solid var(--topic-color);
   }
 
-  .interest-card:nth-child(2) {
-    border-top: 2.5px solid var(--accent-amber);
+  .interest-highlight {
+    position: relative;
+    width: fit-content;
+    font-size: 0.85rem;
+    font-weight: 650;
+    color: var(--topic-color);
+    cursor: pointer;
   }
 
-  .interest-card:nth-child(3) {
-    border-top: 2.5px solid var(--accent-blue);
+  .interest-highlight:hover {
+    text-decoration: underline;
+  }
+
+  .news-archive[open] summary span:first-child,
+  .news-archive:not([open]) summary span:last-child {
+    display: none;
+  }
+
+  .news-archive summary {
+    padding: 0.65rem 1.1rem;
+    color: var(--accent);
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .publication-card[data-topic] {
+    border-left: 3px solid var(--topic-color);
   }
 
   .interest-card:hover {
@@ -3941,3 +3962,11 @@ input:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Stable research colors for both views, independent of publication order. */
+[data-topic="MLLMs"] { --topic-color: #087669; }
+[data-topic="Agentic AI"] { --topic-color: #9a5109; }
+[data-topic="World Models"] { --topic-color: #5548b5; }
+:root[data-theme="dark"] [data-topic="MLLMs"] { --topic-color: #5edccb; }
+:root[data-theme="dark"] [data-topic="Agentic AI"] { --topic-color: #ffc178; }
+:root[data-theme="dark"] [data-topic="World Models"] { --topic-color: #b6acff; }

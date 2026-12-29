@@ -318,6 +318,12 @@ export function formatSnapshotDate(snapshot: CiteBeatSnapshot): string {
   return iso.length >= 10 ? iso.slice(0, 10) : "2026-12-24";
 }
 
+export function citationSource(snapshot: CiteBeatSnapshot) {
+  return snapshot.source.provider === "combined" || typeof snapshot.metrics.s2Citations === "number"
+    ? "Google Scholar + Semantic Scholar"
+    : "Google Scholar";
+}
+
 export function formatSourceBreakdown(snapshot: CiteBeatSnapshot): string {
   const { gsCitations, s2Citations } = snapshot.metrics;
   if (typeof gsCitations === "number" && typeof s2Citations === "number") {

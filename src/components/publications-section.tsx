@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { PaperLink } from "@/components/paper-link";
 import { cleanAuthorName, splitAuthorAffixes } from "@/data/copilot-engine";
 import type { Publication, PublicationLink } from "@/data/site";
 import {
@@ -241,6 +242,7 @@ function PublicationCard({
   return (
     <article
       id={`pub-${item.id}`}
+      data-topic={item.topic}
       style={{ animationDelay: `${Math.min(staggerIndex, 6) * 38}ms` }}
       className={`publication-card affect-rise ${item.featured ? "is-featured" : ""} ${isSpotlighted ? "is-spotlighted" : ""}`}
     >
@@ -336,6 +338,8 @@ function PublicationCard({
             <span>BibTeX</span>
           </button>
 
+          <PaperLink id={item.id} className="publication-link is-subtle" />
+          {item.id === "3d-coding" && <a className="publication-link" href="#world-model">Try the lab ↓</a>}
           {citation && citation.citations > 0 ? (
             <a
               href={citation.url}
@@ -471,13 +475,13 @@ export function PublicationsSection({
       return [{ title: "Accepted Conference & Workshop Papers", items: filtered }];
     }
     if (statusFilter === "preprint") {
-      return [{ title: "Preprints & Surveys", items: filtered }];
+      return [{ title: "Preprints, Surveys & Releases", items: filtered }];
     }
     const accepted = filtered.filter((item) => item.status === "accepted");
     const preprints = filtered.filter((item) => item.status === "preprint");
     return [
       ...(accepted.length > 0 ? [{ title: "Accepted Conference & Workshop Papers", items: accepted }] : []),
-      ...(preprints.length > 0 ? [{ title: "Preprints & Surveys", items: preprints }] : []),
+      ...(preprints.length > 0 ? [{ title: "Preprints, Surveys & Releases", items: preprints }] : []),
     ];
   }, [filtered, statusFilter]);
 

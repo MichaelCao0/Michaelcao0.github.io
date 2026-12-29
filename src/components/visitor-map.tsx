@@ -28,7 +28,7 @@ export function VisitorMap() {
       <div className="visitor-map-bar">
         <span className="visitor-map-caption">
           <span className="visitor-live-dot" aria-hidden="true" />
-          Global academic readership
+          Visitors across both homepage views
         </span>
         <a
           className="visitor-map-link"

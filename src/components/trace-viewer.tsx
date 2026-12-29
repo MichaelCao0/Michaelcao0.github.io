@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { PaperLink } from "@/components/paper-link";
+import { VisitorMap } from "@/components/visitor-map";
+import { NEWS_PREVIEW_COUNT, highlights } from "@/lib/research";
 import { NaiwaSticker } from "@/components/naiwa-sticker";
 import { SteveWorldLab } from "@/components/steve-world-lab";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { Publication } from "@/data/site";
 import {
+  citationSource,
   findPaperCitation,
   formatPaperSourceTooltip,
   formatSnapshotDate,
@@ -180,19 +184,25 @@ function venueTone(venue: string) {
 
 function RenderedTraceBlock({
   block,
+  jumpToSection,
+  jumpToPaper,
   citationSnapshot,
   copiedBibId,
   onCopyBib,
   onZoomImage,
 }: {
   block: TraceBlock;
+  jumpToSection: (id: string) => void;
+  jumpToPaper: (id: string) => void;
   citationSnapshot: CiteBeatSnapshot;
   copiedBibId: string | null;
   onCopyBib: (pub: Publication) => void;
   onZoomImage: (src: string, alt: string) => void;
 }) {
   switch (block.kind) {
-    case "hero":
+    case "hero": {
+      const links = block.links.filter((l) => l.active && l.href);
+      const readme = links.find((link) => link.label === "GitHub README");
       return (
         <div className="trace-hero-block">
           <div className="trace-hero-avatar">
@@ -206,29 +216,39 @@ function RenderedTraceBlock({
             <span className="trace-hero-affil">{block.affiliation}</span>
           </div>
           <h1 className="trace-hero-title">
-            {block.name} <span className="trace-hero-role">— {block.role}</span>
+            {block.name} <span className="trace-hero-role">{block.role}</span>
           </h1>
-          <p className="trace-hero-lead">{block.lead}</p>
-          <p className="trace-hero-intro">{block.intro}</p>
+          <p className="trace-hero-lead">{block.intro}</p>
           <div className="trace-hero-links">
-            {block.links
-              .filter((l) => l.active && l.href)
+            <button type="button" className="trace-link-pill trace-papers-cta" onClick={() => jumpToSection("publications")}>
+              Papers ↓
+            </button>
+            {links
+              .filter((l) => l !== readme)
               .map((l) => (
-                <a
-                  key={l.label}
-                  href={l.href}
-                  className="trace-link-pill"
-                  target={l.href?.startsWith("http") ? "_blank" : undefined}
-                  rel={l.href?.startsWith("http") ? "noreferrer" : undefined}
-                >
-                  {l.label}
-                  {l.href?.startsWith("http") ? " ↗" : ""}
-                </a>
+                <div key={l.label} className="trace-profile-link">
+                  <a
+                    href={l.href}
+                    className="trace-link-pill"
+                    target={l.href?.startsWith("http") ? "_blank" : undefined}
+                    rel={l.href?.startsWith("http") ? "noreferrer" : undefined}
+                  >
+                    {l.label}
+                    {l.href?.startsWith("http") ? " ↗" : ""}
+                  </a>
+                  {l.label === "GitHub" && readme && (
+                    <details className="trace-github-more">
+                      <summary aria-label="More GitHub links">▾</summary>
+                      <a href={readme.href} target="_blank" rel="noreferrer">Profile README ↗</a>
+                    </details>
+                  )}
+                </div>
               ))}
           </div>
         </div>
       );
 
+    }
     case "heading":
       return block.level === 2 ? (
         <div className="trace-h2-row">
@@ -253,14 +273,18 @@ function RenderedTraceBlock({
             target="_blank"
             rel="noreferrer"
             className="trace-metric-cell trace-metric-live"
-            title={`Google Scholar + Semantic Scholar (${sourceSummary} · ${formatSnapshotDate(citationSnapshot)})`}
+            title={`${citationSource(citationSnapshot)} (${sourceSummary} · ${formatSnapshotDate(citationSnapshot)})`}
           >
             <div className="trace-metric-head">
               <strong className="trace-metric-val">{citations}</strong>
               {delta && delta > 0 ? <span className="trace-metric-delta">+{delta}</span> : null}
               <span className="trace-metric-lbl">Citations</span>
             </div>
-            <span className="trace-metric-det">{idxText || "Google Scholar"}</span>
+            <span className="trace-metric-det">{idxText}</span>
+            <span className="trace-metric-det">{citationSource(citationSnapshot)}</span>
+            <time className="trace-metric-det" dateTime={formatSnapshotDate(citationSnapshot)}>
+              Updated {formatSnapshotDate(citationSnapshot)}
+            </time>
           </a>
           {block.items.map((item) => (
             <div key={item.label} className="trace-metric-cell">
@@ -278,15 +302,30 @@ function RenderedTraceBlock({
     case "pillars":
       return (
         <div className="trace-pillars-grid">
-          {block.items.map((it) => (
-            <div key={it.title} className="trace-pillar-card">
-              <div className="trace-pillar-top">
-                <strong>{it.title}</strong>
-                {it.count > 0 ? <span className="trace-pillar-cnt">{it.count}</span> : null}
-              </div>
-              <p>{it.detail}</p>
-            </div>
-          ))}
+          {block.items.map((it) => {
+            const work = highlights[it.title];
+            return (
+              <a
+                key={it.title}
+                className="trace-pillar-card"
+                data-topic={it.title}
+                href={work ? `?paper=${work.id}` : undefined}
+                onClick={(event) => {
+                  if (!work || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                  event.preventDefault();
+                  jumpToPaper(work.id);
+                }}
+              >
+                <div className="trace-pillar-top">
+                  <strong>{it.title}</strong>
+                  {it.count > 0 && <span className="trace-pillar-cnt">{it.count}</span>}
+                </div>
+                <p>{it.detail}</p>
+                {work && <strong className="trace-work">{work.title} ↓</strong>}
+                {work && <p>{work.venue}</p>}
+              </a>
+            );
+          })}
         </div>
       );
 
@@ -323,7 +362,7 @@ function RenderedTraceBlock({
       const isCopied = copiedBibId === pub.id;
       const cite = findPaperCitation(citationSnapshot, pub);
       return (
-        <article className={`trace-paper-row ${pub.featured ? "is-featured" : ""}`}>
+        <article id={`pub-${pub.id}`} data-topic={pub.topic} className={`trace-paper-row ${pub.featured ? "is-featured" : ""}`}>
           {pub.image ? (
             <button
               type="button"
@@ -371,6 +410,12 @@ function RenderedTraceBlock({
               >
                 {isCopied ? "BibTeX Copied ✓" : "BibTeX"}
               </button>
+              <PaperLink id={pub.id} className="trace-paper-link" />
+              {pub.id === "3d-coding" && (
+                <button className="trace-paper-link" type="button" onClick={() => jumpToSection("lab")}>
+                  Try the lab ↓
+                </button>
+              )}
               {cite && cite.citations > 0 ? (
                 <a
                   href={cite.url}
@@ -429,7 +474,9 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [rawMode, setRawMode] = useState(false);
   const [animateMode, setAnimateMode] = useState(false);
-  const [showEnv, setShowEnv] = useState(true);
+  const [showEnv, setShowEnv] = useState(false);
+  const [newsExpanded, setNewsExpanded] = useState(false);
+  const [jumpRequest, setJumpRequest] = useState(0);
   const [showNotes, setShowNotes] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [foldedDefs, setFoldedDefs] = useState<Set<number>>(
@@ -444,11 +491,26 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
 
   const lineRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const progressBarRef = useRef<HTMLDivElement | null>(null);
-  const shouldScrollRef = useRef(false);
+  const shouldScrollRef = useRef<boolean | "start">(false);
+  const headerRef = useRef<HTMLElement>(null);
   const celebratedRef = useRef(false);
 
   const totalSteps = trace.steps.length;
   const activeStep = trace.steps[Math.min(Math.max(0, stepIndex), totalSteps - 1)];
+
+  const reading = !showEnv && !rawMode && !animateMode && !showNotes;
+  const activeBlock = trace.lines[activeStep.lineNumber - 1]?.render;
+  const activePaper = activeBlock?.kind === "paper" ? activeBlock.publication.id : undefined;
+  const showAllNews = newsExpanded || (activeBlock?.kind === "news" && activeBlock.index >= NEWS_PREVIEW_COUNT);
+  const paperSteps = useMemo(() => {
+    const index = new Map<string, number>();
+    for (const line of trace.lines) {
+      if (line.render?.kind === "paper" && line.stepIndex !== undefined) {
+        index.set(line.render.publication.id, line.stepIndex);
+      }
+    }
+    return index;
+  }, [trace.lines]);
 
   // Hidden Easter egg: celebrate with a brief Nai-Family bottom parade when stepping to the final return statement
   useEffect(() => {
@@ -591,61 +653,74 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
   // Hydrate initial state from URL query params on mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const stepParam = Number(params.get("step"));
+    const stepParam = paperSteps.get(params.get("paper") ?? "") ?? Number(params.get("step"));
     const initRaw = params.get("raw") === "1";
     const initAnimate = params.get("animate") === "1";
-    const initHideEnv = params.get("hideEnv") === "1";
+    const initEnv = params.get("env") === "1";
     const initShowNotes = params.get("showNotes") === "1";
     queueMicrotask(() => {
       if (Number.isInteger(stepParam) && stepParam >= 0 && stepParam < totalSteps) {
         setStepIndex(stepParam);
-        shouldScrollRef.current = stepParam > 0;
+        shouldScrollRef.current = stepParam > 0 ? "start" : false;
       }
       if (initRaw) setRawMode(true);
       if (initAnimate) setAnimateMode(true);
-      if (initHideEnv) setShowEnv(false);
+      if (initEnv) setShowEnv(true);
       if (initShowNotes) setShowNotes(true);
       setHydratedUrl(true);
     });
-  }, [totalSteps]);
+  }, [paperSteps, totalSteps]);
 
   // Sync state cleanly back to URL
   useEffect(() => {
     if (!hydratedUrl) return;
     const params = new URLSearchParams();
-    if (stepIndex > 0) params.set("step", String(stepIndex));
+    if (activePaper) params.set("paper", activePaper);
+    else if (stepIndex > 0) params.set("step", String(stepIndex));
     if (rawMode) params.set("raw", "1");
     if (animateMode) params.set("animate", "1");
-    if (!showEnv) params.set("hideEnv", "1");
+    if (showEnv) params.set("env", "1");
     if (showNotes) params.set("showNotes", "1");
     const qs = params.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
     window.history.replaceState(null, "", nextUrl);
-  }, [stepIndex, rawMode, animateMode, showEnv, showNotes, hydratedUrl]);
+  }, [activePaper, stepIndex, rawMode, animateMode, showEnv, showNotes, hydratedUrl]);
 
   // Scroll active line comfortably into view when user steps
   useEffect(() => {
-    if (!shouldScrollRef.current) return;
-    shouldScrollRef.current = false;
+    const request = shouldScrollRef.current;
+    if (!request) return;
     const el = lineRefs.current[activeStep.lineNumber];
-    if (!el) return;
+    if (!el) return; // Wait for the folded section to reopen.
+    shouldScrollRef.current = false;
     const rect = el.getBoundingClientRect();
-    const outOfView = rect.top < 115 || rect.bottom > window.innerHeight - 60;
-    if (outOfView) {
+    const inset = (headerRef.current?.offsetHeight ?? 115) + 14;
+    if (request === "start" || rect.top < inset || rect.bottom > window.innerHeight - 60) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      const offset = request === "start" ? inset : Math.max(inset, (window.innerHeight - rect.height) / 2);
+      window.scrollTo({ top: window.scrollY + rect.top - offset, behavior: reduced ? "instant" : "smooth" });
     }
-  }, [activeStep.lineNumber, stepIndex]);
+  }, [activeStep.lineNumber, stepIndex, jumpRequest, hiddenByFold]);
 
   const jumpToStep = useCallback(
     (next: number, scroll = true) => {
       setIsPlaying(false);
       const clamped = Math.max(0, Math.min(totalSteps - 1, next));
-      shouldScrollRef.current = scroll;
+      shouldScrollRef.current = scroll ? "start" : false;
+      if (scroll) setJumpRequest((n) => n + 1);
       setStepIndex(clamped);
     },
     [totalSteps],
   );
+
+  const jumpToSection = (id: string) => {
+    const section = trace.sections.find((entry) => entry.id === id);
+    if (section) jumpToStep(section.stepIndex);
+  };
+  const jumpToPaper = (id: string) => {
+    const target = paperSteps.get(id);
+    if (target !== undefined) jumpToStep(target);
+  };
 
   const runStepTransform = useCallback(
     (fn: (curr: number) => number) => {
@@ -657,14 +732,15 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
   );
 
   const togglePlay = useCallback(() => {
-    setIsPlaying((prev) => {
-      if (!prev && stepIndex >= totalSteps - 1) {
+    if (!isPlaying) {
+      setShowEnv(true);
+      if (stepIndex >= totalSteps - 1) {
         shouldScrollRef.current = true;
         setStepIndex(0);
       }
-      return !prev;
-    });
-  }, [stepIndex, totalSteps]);
+    }
+    setIsPlaying(!isPlaying);
+  }, [isPlaying, stepIndex, totalSteps]);
 
   const toggleFold = useCallback((lineNumber: number) => {
     setFoldedDefs((prev) => {
@@ -793,7 +869,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
   return (
     <div className="trace-page">
       {/* Sticky IDE + CS336 Debugger Header */}
-      <header className="trace-header">
+      <header className="trace-header" ref={headerRef}>
         <div className="trace-header-inner">
           <div className="trace-header-left">
             <Link href="/classic" className="trace-back-classic" title="Switch to the classic academic homepage layout">
@@ -922,12 +998,14 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
           {trace.sections.map((sec) => (
             <button
               key={sec.id}
+              data-section={sec.id}
+              aria-label={sec.label}
               type="button"
               className={`trace-sec-pill ${activeStep.sectionId === sec.id ? "is-active" : ""}`}
               onClick={() => jumpToStep(sec.stepIndex, true)}
             >
-              <span className="trace-sec-def">def</span> {sec.fnName.replace("()", "")}
-              <span className="trace-sec-paren">()</span>
+              <span className="trace-sec-long"><span className="trace-sec-def">def</span> {sec.fnName}</span>
+              <span className="trace-sec-short">{sec.label}</span>
             </button>
           ))}
         </div>
@@ -954,6 +1032,13 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
         <main className="trace-editor-surface" aria-label="Executable portfolio trace">
           {trace.lines.map((line) => {
             if (hiddenByFold.has(line.lineNumber)) return null;
+            // Keep declarations and content in reading mode. Raw and Run retain the entire trace.
+            if (reading && line.lineNumber !== activeStep.lineNumber) {
+              if (!line.sectionId || line.code.startsWith("@trace.") || line.render?.kind === "widget-naiwa") return null;
+              if (line.sectionId !== "main" && !line.render && !line.fnSignature) return null;
+            }
+            const update = line.render?.kind === "news" ? line.render : null;
+            if (!rawMode && !showAllNews && update && update.index >= NEWS_PREVIEW_COUNT) return null;
 
             const isCurrent = line.lineNumber === activeStep.lineNumber;
             const reachStep = lineReachStep.get(line.lineNumber);
@@ -1036,11 +1121,27 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
 
                       <RenderedTraceBlock
                         block={line.render}
+                        jumpToSection={jumpToSection}
+                        jumpToPaper={jumpToPaper}
                         citationSnapshot={citationSnapshot}
                         copiedBibId={copiedBibId}
                         onCopyBib={copyBibtex}
                         onZoomImage={(src, alt) => setLightbox({ src, alt })}
                       />
+                      {update && update.total > NEWS_PREVIEW_COUNT &&
+                        update.index === (showAllNews ? update.total : NEWS_PREVIEW_COUNT) - 1 && (
+                        <button
+                          type="button"
+                          className="trace-news-toggle"
+                          aria-expanded={showAllNews}
+                          onClick={() => {
+                            if (showAllNews) jumpToSection("news");
+                            setNewsExpanded(!showAllNews);
+                          }}
+                        >
+                          {showAllNews ? "Show fewer updates ↑" : `Show all ${update.total} updates ↓`}
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="trace-code-row">
@@ -1155,6 +1256,10 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
           </aside>
         ) : null}
       </div>
+
+      <footer className="trace-readership">
+        <VisitorMap />
+      </footer>
 
       {/* Lightbox for clicking publication figures */}
       {lightbox ? (

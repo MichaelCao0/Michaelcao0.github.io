@@ -261,8 +261,8 @@ const prefaceFields = parseFields(getSection(homeMarkdown, "Preface"));
 export const navigation = [
   { label: "About", href: "#about" },
   { label: "News", href: "#news" },
-  { label: "Sim Lab", href: "#world-model" },
-  { label: "Publications", href: "#publications" },
+  { label: "Papers", href: "#publications" },
+  { label: "Lab", href: "#world-model" },
   { label: "Experience", href: "#experience" },
   { label: "Visitors", href: "#visitors" },
 ];

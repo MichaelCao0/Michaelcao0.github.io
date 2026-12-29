@@ -20,7 +20,7 @@ text: I work on multimodal learning, evaluation, post-training, and the systems 
 
 ## About
 
-I am an undergraduate student at Nanjing University. I work across three connected areas: multimodal large language models (MLLMs), agentic systems, and world models.
+I study how multimodal models understand and generate video, how agents solve engineering tasks, and how world models guide robots.
 
 ## Research Interests
 

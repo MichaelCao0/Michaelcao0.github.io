@@ -10,6 +10,7 @@ import { ResearchCopilot } from "@/components/research-copilot";
 import { SteveWorldLab } from "@/components/steve-world-lab";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TopbarNav } from "@/components/topbar-nav";
+import { NEWS_PREVIEW_COUNT, publicationStats } from "@/lib/research";
 import { VisitorMap } from "@/components/visitor-map";
 import {
   experienceGroups,
@@ -164,13 +165,21 @@ export const metadata: Metadata = {
     "Classic academic portfolio layout of Zhe Cao — MLLMs, agentic AI, world models, publications, and interactive 3D world model lab.",
 };
 
+function renderNews(item: (typeof news)[number], idx: number) {
+  return (
+    <article key={`${item.date}-${item.text}`} className={`timeline-row ${idx === 0 ? "is-latest" : ""}`}>
+      <div className="timeline-marker" aria-hidden="true" />
+      <p className="list-date">{item.date}</p>
+      <p className="list-text">
+        <RichInlineText text={item.text} />
+      </p>
+    </article>
+  );
+}
+
 export default function ClassicHome() {
   const publications = getPublications();
-  const acceptedPapers = publications.filter((item) => item.status === "accepted");
-  const workshopOnlyPapers = acceptedPapers.filter(
-    (item) => item.meta.toLowerCase().includes("workshop") && !/(icml|neurips|iclr|emnlp)/i.test(item.meta),
-  );
-  const conferencePapersCount = acceptedPapers.length - workshopOnlyPapers.length;
+  const { metrics } = publicationStats(publications);
   const emailItem = profileLinks.find((item) => item.href?.startsWith("mailto:"));
   const emailAddress = emailItem?.href?.replace(/^mailto:/, "") ?? "";
   const topicCounts = publications.reduce<Record<string, number>>((acc, item) => {
@@ -282,30 +291,11 @@ export default function ClassicHome() {
               <div className="preface-banner">
                 <p className="preface-eyebrow">{preface.eyebrow}</p>
                 {preface.title ? <h2 className="preface-title">{preface.title}</h2> : null}
-                {preface.text ? <p className="preface-lead">{preface.text}</p> : null}
                 <div className="preface-divider" aria-hidden="true" />
                 <p className="intro-copy">{intro}</p>
               </div>
 
-              <LiveMetricStrip
-                staticMetrics={[
-                  {
-                    value: String(publications.length),
-                    label: "Selected Works",
-                    detail: `${conferencePapersCount} conf · ${workshopOnlyPapers.length} wksp · ${publications.length - acceptedPapers.length} preprints`,
-                  },
-                  {
-                    value: "4",
-                    label: "Major Venues",
-                    detail: "ICML · NeurIPS · ICLR · EMNLP",
-                  },
-                  {
-                    value: "2",
-                    label: "Workshops",
-                    detail: "CVPR VGBE Oral · AACL ARRSI",
-                  },
-                ]}
-              />
+              <LiveMetricStrip staticMetrics={metrics} />
 
               <InterestGrid items={interests} topicCounts={topicCounts} />
 
@@ -319,25 +309,17 @@ export default function ClassicHome() {
             <section id="news" className="content-section">
               <SectionHeading kicker="News" title="Recent Updates" meta={newsMeta} />
               <div className="timeline-list">
-                {news.map((item, idx) => (
-                  <article key={`${item.date}-${item.text}`} className={`timeline-row ${idx === 0 ? "is-latest" : ""}`}>
-                    <div className="timeline-marker" aria-hidden="true" />
-                    <p className="list-date">{item.date}</p>
-                    <p className="list-text">
-                      <RichInlineText text={item.text} />
-                    </p>
-                  </article>
-                ))}
+                {news.slice(0, NEWS_PREVIEW_COUNT).map(renderNews)}
+                {news.length > NEWS_PREVIEW_COUNT && (
+                  <details className="news-archive">
+                    <summary>
+                      <span>Show all {news.length} updates</span>
+                      <span>Show fewer updates</span>
+                    </summary>
+                    {news.slice(NEWS_PREVIEW_COUNT).map((item, index) => renderNews(item, index + NEWS_PREVIEW_COUNT))}
+                  </details>
+                )}
               </div>
-            </section>
-
-            <section id="world-model" className="content-section">
-              <SectionHeading
-                kicker="Interactive 3D Lab"
-                title="World Model & Code World Model"
-                meta="Three.js teardown · drag to orbit · inspect latent z_t & transition code"
-              />
-              <SteveWorldLab />
             </section>
 
             <section id="publications" className="content-section">
@@ -347,6 +329,15 @@ export default function ClassicHome() {
                 meta="* equal contribution · click figures to zoom"
               />
               <PublicationsSection publications={publications} profileName={profile.name} />
+            </section>
+
+            <section id="world-model" className="content-section">
+              <SectionHeading
+                kicker="Interactive 3D Lab"
+                title="World Model & Code World Model"
+                meta="Three.js teardown · drag to orbit · inspect latent z_t & transition code"
+              />
+              <SteveWorldLab />
             </section>
 
             <section id="experience" className="content-section">

@@ -1599,6 +1599,20 @@ input:focus-visible {
     color: var(--ink-strong);
   }
 
+  .news-inline-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    transition: text-decoration-color 140ms ease, opacity 140ms ease;
+  }
+
+  .news-inline-link:hover {
+    text-decoration-color: var(--accent);
+    opacity: 0.88;
+  }
+
   /* ── Publications Controls & Cards ── */
   .pub-controls {
     display: flex;

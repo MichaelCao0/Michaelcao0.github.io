@@ -1,3 +1,15 @@
+## Vision's Last Exam: A Native Multimodal Benchmark for Superhuman Visual Intelligence
+
+date: 2026-12
+status: preprint
+topic: MLLMs
+meta: Benchmark Release · GitHub 2026
+authors: Tongxu Luo, Jiaxi Bi, Rongsheng Wang, Ke Ji, Fan Bu, Yihang Du, Zhe Cao, Yuxin Chen, Jingyuan Hu, Zilong Huang, Tianjie Ju, Ziran Li, Aiden Lin, Siqi Rao, Jiaming Wang, Minghao Wu, Longtai Xie, Fei Xiong, Chenming Xu, Ziang Ye, Ruijie Zhang, Zijing Zhang, Guo Zhu, Qiming Zhu, Wenting Zou, Xierui Song, David Tang, Benyou Wang
+note: A native multimodal benchmark (122 Harbor 1.4 tasks across 12 domains) testing whether frontier models and agents achieve superhuman visual intelligence across micro-perception, hyper-capacity tracking, and super-decoding.
+image: /publications/previews/vision-last-exam.webp
+imageFit: contain
+links: GitHub|https://github.com/vision-last-exam/vision-last-exam, Project|https://vision-last-exam.github.io/, Leaderboard|https://vision-last-exam.github.io/leaderboard/, Dataset|https://huggingface.co/datasets/vision-last-exam/vle-assets
+
 ## 3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications
 
 date: 2026-12

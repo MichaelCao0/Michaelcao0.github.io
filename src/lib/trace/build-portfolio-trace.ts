@@ -150,7 +150,14 @@ function pyQuote(text: string, maxLen = 78): string {
   return JSON.stringify(clipped);
 }
 
+function plainNewsText(text: string): string {
+  return text.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, "$1").replace(/\*/g, "");
+}
+
 function paperNote(pub: Publication): string {
+  if (pub.id === "vision-s-last-exam") {
+    return "Core contributor · 122-task native multimodal benchmark testing micro-perception, hyper-capacity tracking, and super-decoding.";
+  }
   if (pub.id === "3d-coding") {
     return "Unified survey of 3D coding—connecting executable 3D programs, CAD/physics kernels, coding agents, and Code World Models.";
   }
@@ -414,7 +421,7 @@ export function buildPortfolioTrace(input: {
   const topNews = news;
   const newsLines: number[] = [];
   topNews.forEach((item, idx) => {
-    const ln = addLine(`    news_item(${pyQuote(item.date)}, ${pyQuote(item.text, 66)})`, {
+    const ln = addLine(`    news_item(${pyQuote(item.date)}, ${pyQuote(plainNewsText(item.text), 66)})`, {
       sectionId: "news",
       render: {
         kind: "news",
@@ -793,11 +800,11 @@ export function buildPortfolioTrace(input: {
       stack: ["main()", "recent_news()", `news[${idx}]`],
       sectionId: "news",
       sectionLabel: "recent_news()",
-      stdout: `[${item.date}] ${item.text.replace(/\*/g, "")}`,
+      stdout: `[${item.date}] ${plainNewsText(item.text)}`,
       env: [
         { name: "idx", typeTag: "int", value: idx },
         { name: "date", typeTag: "str", value: item.date },
-        { name: "event", typeTag: "str", value: item.text.replace(/\*/g, "") },
+        { name: "event", typeTag: "str", value: plainNewsText(item.text) },
       ],
     });
   });

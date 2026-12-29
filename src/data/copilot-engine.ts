@@ -164,6 +164,7 @@ export function buildPresetSynthesis(
   lens: Exclude<LensId, "custom">,
   publications: Publication[],
 ): SynthesisPayload {
+  const vle = findBySlugOrTitle(publications, "vision-s-last-exam");
   const t2av = findBySlugOrTitle(publications, "t2av-compass");
   const avscap = findBySlugOrTitle(publications, "avscap");
   const omnihalluc = findBySlugOrTitle(publications, "omnihalluc");
@@ -178,7 +179,7 @@ export function buildPresetSynthesis(
   const latent = findBySlugOrTitle(publications, "the-latent-space");
 
   if (lens === "mllms") {
-    const sources = [t2av, avscap, omnihalluc, omnivideo, lvsg].filter(
+    const sources = [t2av, vle, avscap, omnihalluc, omnivideo, lvsg].filter(
       (item): item is Publication => Boolean(item),
     );
     const acceptedCount = sources.filter((item) => item.status === "accepted").length;
@@ -189,18 +190,18 @@ export function buildPresetSynthesis(
       segments: [
         {
           id: "m1",
-          text: "In omni-modal evaluation and generation, Zhe Cao co-led T2AV-Compass (ICML 2026; CVPR 2026 VGBE Workshop Oral) to unify evaluation across instruction following, perceptual realism, and cross-modal audio-video synchronization",
-          citations: [1].filter((n) => n <= sources.length),
+          text: "In omni-modal evaluation and generation, Zhe Cao co-led T2AV-Compass (ICML 2026; CVPR 2026 VGBE Workshop Oral) and is a core contributor to Vision's Last Exam (122 native multimodal tasks testing superhuman visual intelligence)",
+          citations: [1, 2].filter((n) => n <= sources.length),
         },
         {
           id: "m2",
           text: "For audio-visual understanding, AVSCap (EMNLP 2026 Main) orchestrates audio-visual synergy for omni-modal video captioning, OmniVideoBench (ICLR 2026) evaluates omni MLLMs, and LVSG-Bench (AACL-IJCNLP 2026 ARRSI Workshop, 2nd author) diagnoses long-form video-to-script generation",
-          citations: [2, 4, 5].filter((n) => n <= sources.length),
+          citations: [3, 5, 6].filter((n) => n <= sources.length),
         },
         {
           id: "m3",
           text: "Addressing model reliability, OmniHalluc-L (EMNLP 2026) introduces counterfactual benchmarking and modality-perturbation calibration for long-form omni-modal hallucination, complementing industry VLM work at Insta360",
-          citations: [3].filter((n) => n <= sources.length),
+          citations: [4].filter((n) => n <= sources.length),
         },
       ],
       trace: [

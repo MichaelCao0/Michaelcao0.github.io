@@ -1,3 +1,4 @@
+- 2026-12 | 🚀 Released *Vision's Last Exam* (VLE), a native multimodal benchmark for superhuman visual intelligence ([GitHub](https://github.com/vision-last-exam/vision-last-exam) · [Project](https://vision-last-exam.github.io/)).
 - 2026-12 | 📄 Released *3D Coding*, a survey on executable 3D representations and Code World Models.
 - 2026-12 | 🎉 *LVSG-Bench* was accepted to the AACL-IJCNLP 2026 ARRSI Workshop.
 - 2026-11 | 📄 Released *From Prediction to Control*, a survey on closed-loop robot world models.

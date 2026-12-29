@@ -54,11 +54,25 @@ function SectionHeading({
 }
 
 function RichInlineText({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const parts = text.split(/(\[[^\]]+\]\(https?:\/\/[^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g);
 
   return (
     <>
       {parts.map((part, idx) => {
+        const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+        if (linkMatch) {
+          return (
+            <a
+              key={idx}
+              href={linkMatch[2]}
+              target="_blank"
+              rel="noreferrer"
+              className="news-inline-link"
+            >
+              {linkMatch[1]} ↗
+            </a>
+          );
+        }
         if (part.startsWith("**") && part.endsWith("**")) {
           return <strong key={idx}>{part.slice(2, -2)}</strong>;
         }

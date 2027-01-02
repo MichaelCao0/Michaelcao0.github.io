@@ -57,83 +57,83 @@ const CITEBEAT_SOURCES = [
 export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
   schema: "citation.snapshot",
   schemaVersion: 1,
-  generatedAt: "2026-12-24T07:33:16Z",
+  generatedAt: "2027-01-02T12:08:46Z",
   source: {
     provider: "combined",
     authorId: "p-Rt0KUAAAAJ",
     s2AuthorId: "2345895060",
     profileUrl: SCHOLAR_PROFILE_URL,
-    fetchedAt: "2026-12-24T07:33:16Z",
+    fetchedAt: "2027-01-02T12:08:46Z",
   },
   metrics: {
-    citations: 284,
-    gsCitations: 283,
-    s2Citations: 247,
-    hIndex: 7,
+    citations: 301,
+    gsCitations: 301,
+    s2Citations: 256,
+    hIndex: 8,
     i10Index: 6,
     paperCount: 12,
   },
   period: {
     mode: "combined",
     startedAt: null,
-    citationDelta: 0,
+    citationDelta: 21,
   },
   papers: [
     {
       id: "p-Rt0KUAAAAJ:2osOgNQ5qMEC",
       title: "OmniVideoBench: Towards Audio-Visual Understanding Evaluation for Omni MLLMs",
-      citations: 92,
-      gsCitations: 92,
-      s2Citations: 83,
-      delta: 0,
+      citations: 100,
+      gsCitations: 100,
+      s2Citations: 90,
+      delta: 8,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=14608674073757441090,17812424618293257815,2738140945755848585",
       s2Url: "https://www.semanticscholar.org/paper/b74307e11deeda40470b20685bb9808379e18cb2",
     },
     {
       id: "p-Rt0KUAAAAJ:u5HHmVD_uO8C",
       title: "SafeDialBench: A Fine-Grained Safety Evaluation Benchmark for Large Language Models in Multi-Turn Dialogues with Diverse Jailbreak Attacks",
-      citations: 54,
-      gsCitations: 54,
+      citations: 55,
+      gsCitations: 55,
       s2Citations: 35,
-      delta: 0,
+      delta: 1,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=956542987779571029,11174377281617190894",
       s2Url: "https://www.semanticscholar.org/paper/aa52e7a225c53f40e28a84626a369e25b3bc37a3",
     },
     {
       id: "p-Rt0KUAAAAJ:Y0pCki6q_DkC",
       title: "The Latent Space: Foundation, Evolution, Mechanism, Ability, and Outlook",
-      citations: 50,
-      gsCitations: 50,
+      citations: 52,
+      gsCitations: 52,
       s2Citations: 50,
-      delta: 0,
+      delta: 2,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=5981428289540025412,756074371881393365,11551412551554389963",
       s2Url: "https://www.semanticscholar.org/paper/ac3f8973d4e7fba2f7c071b220f3b67b25c96d9a",
     },
     {
       id: "p-Rt0KUAAAAJ:zYLM7Y9cAGgC",
       title: "T2AV-Compass: Towards Unified Evaluation for Text-to-Audio-Video Generation",
-      citations: 32,
-      gsCitations: 32,
-      s2Citations: 31,
-      delta: 0,
+      citations: 33,
+      gsCitations: 33,
+      s2Citations: 32,
+      delta: 1,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=13949479954395574661",
       s2Url: "https://www.semanticscholar.org/paper/e2d3e10c56d185113ff4376b8b923cf92cccb1b7",
     },
     {
       id: "p-Rt0KUAAAAJ:W7OEmFMy1HYC",
       title: "Frontier-Eng: Benchmarking Self-Evolving Agents on Real-World Engineering Tasks with Generative Optimization",
-      citations: 25,
-      gsCitations: 24,
+      citations: 28,
+      gsCitations: 28,
       s2Citations: 25,
-      delta: 0,
+      delta: 5,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=1765953663516271874",
       s2Url: "https://www.semanticscholar.org/paper/79751c9c6ec72a5d6cef9f47178646f22d068e4a",
     },
     {
       id: "p-Rt0KUAAAAJ:_FxGoFyzp5QC",
       title: "RoboRouter: Training-Free Policy Routing for Robotic Manipulation",
-      citations: 14,
-      gsCitations: 14,
+      citations: 13,
+      gsCitations: 13,
       s2Citations: 10,
       delta: 0,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8308896708102648776",
@@ -142,20 +142,20 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
     {
       id: "p-Rt0KUAAAAJ:roLk4NBRz8UC",
       title: "AVSCap: Orchestrating Audio-Visual Synergy for Omni-modal Video Captioning",
-      citations: 8,
-      gsCitations: 8,
-      s2Citations: 7,
-      delta: 0,
+      citations: 9,
+      gsCitations: 9,
+      s2Citations: 8,
+      delta: 1,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=17713668957479554074",
       s2Url: "https://www.semanticscholar.org/paper/9114866a88038273e9c83240736fea8550f5ec92",
     },
     {
       id: "p-Rt0KUAAAAJ:YsMSGLbcyi4C",
       title: "OmniHalluc-L: Counterfactual Benchmarking and Modality-Perturbation Reliability Calibration for Long-Form Omni Hallucination",
-      citations: 7,
-      gsCitations: 7,
+      citations: 9,
+      gsCitations: 9,
       s2Citations: 5,
-      delta: 0,
+      delta: 3,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=2950978931883678230",
       s2Url: "https://www.semanticscholar.org/paper/e290a53f70d7bd71e59450096bc752db6a92c9b8",
     },
@@ -165,7 +165,7 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
       citations: 1,
       gsCitations: 1,
       s2Citations: null,
-      delta: 0,
+      delta: 1,
       url: "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16431809632511750166",
     },
     {
@@ -194,11 +194,11 @@ export const FALLBACK_CITATIONS_SNAPSHOT: CiteBeatSnapshot = {
       gsCitations: 0,
       s2Citations: 0,
       delta: 0,
-      url: "https://arxiv.org/abs/2612.17181",
+      url: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p-Rt0KUAAAAJ&citation_for_view=p-Rt0KUAAAAJ%3A0EnyYjriUFMC",
       s2Url: "https://www.semanticscholar.org/paper/90b92dbc20c6cb22a042c4d7dda3468532327577",
     },
   ],
-  trend: [{ at: "2026-12-24T07:33:16Z", citations: 284 }],
+  trend: [{ at: "2027-01-02T12:08:46Z", citations: 301 }],
 };
 
 export function normalizeCitationTitle(raw: string): string {
@@ -315,7 +315,7 @@ export function findPaperCitation(
 
 export function formatSnapshotDate(snapshot: CiteBeatSnapshot): string {
   const iso = snapshot.source.fetchedAt || snapshot.generatedAt || "";
-  return iso.length >= 10 ? iso.slice(0, 10) : "2026-12-24";
+  return iso.length >= 10 ? iso.slice(0, 10) : "Unknown";
 }
 
 export function citationSource(snapshot: CiteBeatSnapshot) {
@@ -365,7 +365,10 @@ function loadLiveCitationsOnce(): Promise<CiteBeatSnapshot | null> {
   sharedFetchPromise = (async () => {
     for (const url of CITEBEAT_SOURCES) {
       const parsed = await fetchWithTimeout(url);
-      if (parsed) {
+      // A CDN or secondary feed can lag behind the deployed snapshot.
+      if (!parsed) continue;
+      const fetchedAt = Date.parse(parsed.source.fetchedAt || parsed.generatedAt);
+      if (fetchedAt >= Date.parse(FALLBACK_CITATIONS_SNAPSHOT.source.fetchedAt)) {
         sharedLiveSnapshot = parsed;
         return parsed;
       }

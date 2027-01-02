@@ -550,7 +550,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
           value: {
             citations: citationSnapshot.metrics.citations,
             sources: formatSourceBreakdown(citationSnapshot),
-            h_index: citationSnapshot.metrics.hIndex ?? 7,
+            ...(citationSnapshot.metrics.hIndex !== null ? { h_index: citationSnapshot.metrics.hIndex } : {}),
             ...entry.value,
           },
         };
@@ -574,7 +574,7 @@ export function TraceViewer({ trace }: { trace: PortfolioTrace }) {
               ...(typeof citationSnapshot.metrics.s2Citations === "number"
                 ? { s2_cites: citationSnapshot.metrics.s2Citations }
                 : {}),
-              h_index: citationSnapshot.metrics.hIndex ?? 7,
+              ...(citationSnapshot.metrics.hIndex !== null ? { h_index: citationSnapshot.metrics.hIndex } : {}),
               synced: formatSnapshotDate(citationSnapshot),
             },
           },
